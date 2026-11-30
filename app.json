@@ -2,7 +2,7 @@
   "expo": {
     "name": "Bilt Tracker",
     "slug": "gym-tracker-app",
-    "version": "1.0.6",
+    "version": "1.2.1",
     "orientation": "portrait",
     "icon": "./assets/images/logo_black.png",
     "scheme": "bilttracker",
@@ -32,7 +32,16 @@
       "notification": {
         "icon": "./assets/images/logo_white_nobg.png",
         "color": "#CC5500"
-      }
+      },
+      "versionCode": 10201,
+      "allowBackup": false,
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.CAMERA"
+      ]
     },
     "web": {
       "output": "static",
@@ -66,10 +75,14 @@
         {
           "icon": "./assets/images/logo_white_nobg.png",
           "color": "#CC5500",
-          "defaultChannel": "default"
+          "defaultChannel": "default",
+          "sounds": [
+            "./assets/sounds/beep.mp3"
+          ]
         }
       ],
-      "@react-native-google-signin/google-signin"
+      "@react-native-google-signin/google-signin",
+      "./plugins/withAndroidReleaseFixes"
     ],
     "experiments": {
       "typedRoutes": true,

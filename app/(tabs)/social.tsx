@@ -2,6 +2,7 @@ import { AntDesign, Feather, FontAwesome5 } from "@expo/vector-icons";
 import NetInfo from "@react-native-community/netinfo";
 import { useRouter } from "expo-router";
 import React, { useCallback, useEffect, useState } from "react";
+import Animated, { FadeInDown } from "react-native-reanimated";
 import { useTranslation } from "react-i18next";
 import {
   ActivityIndicator,
@@ -542,15 +543,17 @@ export default function SocialScreen() {
                 data={displayedFeed}
                 keyExtractor={(item) => item.id}
                 renderItem={({ item, index }) => (
-                  <FeedActivityCard
-                    item={item}
-                    showAd={(index + 1) % 5 === 0}
-                    colors={colors}
-                    styles={styles}
-                    t={t}
-                    onPressUser={handleUserPress}
-                    onPressItem={handlePressItem}
-                  />
+                  <Animated.View entering={FadeInDown.delay(Math.min(index, 8) * 60).duration(260)}>
+                    <FeedActivityCard
+                      item={item}
+                      showAd={(index + 1) % 5 === 0}
+                      colors={colors}
+                      styles={styles}
+                      t={t}
+                      onPressUser={handleUserPress}
+                      onPressItem={handlePressItem}
+                    />
+                  </Animated.View>
                 )}
                 showsVerticalScrollIndicator={false}
                 contentContainerStyle={{

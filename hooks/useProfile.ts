@@ -126,9 +126,26 @@ export const useProfile = (profileUid?: string) => {
       setBio(data.bio || "");
       setTargetLocale(data.locale || "es");
       setIsPrivate(data.is_private || false);
-      setCurrentStreak(data.current_streak || 0);
+      let fetchedCurrentStreak = data.current_streak || 0;
+      const fetchedLastWorkoutDate = data.last_workout_date || null;
+
+      if (fetchedLastWorkoutDate && fetchedCurrentStreak > 0) {
+        const lastDate = new Date(fetchedLastWorkoutDate);
+        const today = new Date();
+        const diffTime = today.getTime() - lastDate.getTime();
+        const diffDays = diffTime / (1000 * 60 * 60 * 24);
+        
+        if (diffDays > 7) {
+          fetchedCurrentStreak = 0;
+          if (isOwnProfile) {
+            supabase.from("users").update({ current_streak: 0 }).eq("id", targetUid).then();
+          }
+        }
+      }
+
+      setCurrentStreak(fetchedCurrentStreak);
       setCurrentWeeklyStreak(data.current_weekly_streak || 0);
-      setLastWorkoutDate(data.last_workout_date || null);
+      setLastWorkoutDate(fetchedLastWorkoutDate);
       setIsLoading(false);
     } catch (err) {
       setHasBlockedMe(true);

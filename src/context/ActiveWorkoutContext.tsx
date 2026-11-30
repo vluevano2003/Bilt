@@ -1,5 +1,7 @@
 import notifee, {
+  AlarmType,
   AndroidImportance,
+  AndroidNotificationSetting,
   EventType,
   TimestampTrigger,
   TriggerType,
@@ -105,7 +107,7 @@ export const ActiveWorkoutContext =
 
 const STORAGE_KEY = "active_workout_state";
 const WORKOUT_CHANNEL_ID = "workout_status_channel";
-const ALARM_CHANNEL_ID = "rest_alarm_channel_v8";
+const ALARM_CHANNEL_ID = "rest_alarm_channel_v9";
 const NOTIFICATION_ID = "workout_status_alert";
 const BEEP_NOTIFICATION_ID = "rest_beep_alarm";
 const NOTIFICATION_THROTTLE_MS = 1000;
@@ -197,6 +199,8 @@ export const ActiveWorkoutProvider = ({
           importance: AndroidImportance.LOW,
         });
 
+        // v8 se creó sin sonido (faltaba res/raw/beep) y Android no deja cambiar el sonido de un canal existente.
+        await notifee.deleteChannel("rest_alarm_channel_v8").catch(() => {});
         await notifee.createChannel({
           id: ALARM_CHANNEL_ID,
           name: t("activeWorkout.restTimer"),
@@ -390,6 +394,19 @@ export const ActiveWorkoutProvider = ({
    * Programa una alarma para el final del descanso usando setTimeout. Debido a las limitaciones de React Native en segundo plano, esta función solo se ejecutará correctamente cuando la app esté en primer plano, lo que es una limitación conocida de cómo funcionan las apps en segundo plano en React Native. Si la app va a segundo plano, el temporizador se pausará y no se reanudará hasta que la app vuelva a primer plano, momento en el cual se recalculará el tiempo restante del descanso basándose en timestamps para determinar si el descanso ha terminado o cuánto tiempo queda.
    * @param endTimestamp
    */
+  const beepNotification = () => ({
+    id: BEEP_NOTIFICATION_ID,
+    title: t("activeWorkout.notificationTitle"),
+    body: t("activeWorkout.notificationBody"),
+    android: {
+      channelId: ALARM_CHANNEL_ID,
+      pressAction: { id: "default" },
+      importance: AndroidImportance.HIGH,
+      autoCancel: true,
+      timeoutAfter: 6000,
+    },
+  });
+
   const scheduleRestAlarm = async (endTimestamp: number) => {
     clearRestTimeout();
 
@@ -407,31 +424,26 @@ export const ActiveWorkoutProvider = ({
       const trigger: TimestampTrigger = {
         type: TriggerType.TIMESTAMP,
         timestamp: endTimestamp,
+        // SET_ALARM_CLOCK: el tipo que Android (y Honor/Huawei) casi nunca retrasa en segundo plano.
         alarmManager: {
-          allowWhileIdle: true,
+          type: AlarmType.SET_ALARM_CLOCK,
         },
       };
 
-      await notifee.createTriggerNotification(
-        {
-          id: BEEP_NOTIFICATION_ID,
-          title: t("activeWorkout.notificationTitle"),
-          body: t("activeWorkout.notificationBody"),
-          android: {
-            channelId: ALARM_CHANNEL_ID,
-            pressAction: { id: "default" },
-            importance: AndroidImportance.HIGH,
-            autoCancel: true,
-            timeoutAfter: 6000,
-          },
-        },
-        trigger,
-      );
+      await notifee.createTriggerNotification(beepNotification(), trigger);
     } catch (e) {
       debugError("Error programando trigger notification del beep:", e);
     }
 
     restTimeoutRef.current = setTimeout(() => {
+      // Sin permiso de alarma exacta Android retrasa el trigger varios minutos;
+      // si JS sigue vivo, el beep suena ya y el trigger queda solo como respaldo.
+      if (token === restResolveTokenRef.current) {
+        notifee
+          .cancelTriggerNotification(BEEP_NOTIFICATION_ID)
+          .then(() => notifee.displayNotification(beepNotification()))
+          .catch(debugError);
+      }
       handleRestFinished(token);
     }, delayMs);
   };
@@ -684,6 +696,22 @@ export const ActiveWorkoutProvider = ({
                 text: t("common.config"),
                 onPress: async () =>
                   await notifee.openBatteryOptimizationSettings(),
+              },
+            ],
+          );
+        }
+
+        // Android 14+ no concede alarmas exactas por defecto en instalaciones nuevas.
+        const settings = await notifee.getNotificationSettings();
+        if (settings.android.alarm === AndroidNotificationSetting.DISABLED) {
+          Alert.alert(
+            t("activeWorkout.alarmAlertTitle"),
+            t("activeWorkout.alarmAlertMsg"),
+            [
+              { text: t("common.ignore"), style: "cancel" },
+              {
+                text: t("common.config"),
+                onPress: async () => await notifee.openAlarmPermissionSettings(),
               },
             ],
           );

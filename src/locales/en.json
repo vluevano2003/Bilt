@@ -389,7 +389,9 @@
     "powerManagerAlertTitle": "Background Execution",
     "powerManagerAlertMsg": "Your device requires explicit permission to run apps in the background. Please enable 'Auto-start' or 'Run in background' for this app.",
     "emptyWorkoutTitle": "Empty Workout",
-    "emptyWorkoutMsg": "You haven't completed any valid sets."
+    "emptyWorkoutMsg": "You haven't completed any valid sets.",
+    "alarmAlertTitle": "Rest timer alarm",
+    "alarmAlertMsg": "Allow \"Alarms & reminders\" so the beep sounds right on time when your rest ends, even with the screen off."
   },
   "historyModal": {
     "title": "Workout History",

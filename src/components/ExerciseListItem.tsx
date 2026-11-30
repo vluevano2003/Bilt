@@ -373,7 +373,7 @@ export const ExerciseListItem = React.memo(
                         <Feather
                           name="check"
                           size={scale(16)}
-                          color={set.completed ? "#FFF" : "transparent"}
+                          color={set.completed ? "#FFF" : colors.border}
                         />
                       </TouchableOpacity>
                     </View>

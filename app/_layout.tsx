@@ -170,10 +170,10 @@ function RootLayoutNav() {
       {/* El Stack siempre se renderiza para no perder el historial de navegación */}
       <Stack screenOptions={{ headerShown: false, animation: "none" }}>
         <Stack.Screen name="index" />
-        <Stack.Screen name="userProfile" options={{ presentation: "card" }} />
+        <Stack.Screen name="userProfile" options={{ presentation: "card", animation: "slide_from_right" }} />
         <Stack.Screen
           name="activeWorkout"
-          options={{ presentation: "fullScreenModal" }}
+          options={{ presentation: "fullScreenModal", animation: "slide_from_bottom" }}
         />
       </Stack>
 

@@ -390,7 +390,9 @@
     "powerManagerAlertTitle": "Inicio automático",
     "powerManagerAlertMsg": "Tu dispositivo requiere permiso manual para que la app funcione en segundo plano. Por favor, activa el 'Inicio automático' o 'Ejecución en segundo plano'.",
     "emptyWorkoutTitle": "Entrenamiento vacío",
-    "emptyWorkoutMsg": "No has completado ninguna serie válida."
+    "emptyWorkoutMsg": "No has completado ninguna serie válida.",
+    "alarmAlertTitle": "Alarma del descanso",
+    "alarmAlertMsg": "Activa \"Alarmas y recordatorios\" para que el beep suene justo a tiempo al terminar tu descanso, incluso con la pantalla apagada."
   },
   "historyModal": {
     "title": "Historial de Entrenamiento",

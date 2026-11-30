@@ -7,6 +7,7 @@ import {
   useRouter,
 } from "expo-router";
 import React, { useCallback, useEffect, useRef, useState } from "react";
+import Animated, { FadeInDown } from "react-native-reanimated";
 import { useTranslation } from "react-i18next";
 import {
   ActivityIndicator,
@@ -865,7 +866,8 @@ export default function HomeScreen() {
           }
 
           return (
-            <>
+            // Entrada escalonada; el delay se limita para que listas largas no esperen.
+            <Animated.View entering={FadeInDown.delay(Math.min(index, 8) * 60).duration(260)}>
               {cardContent}
               {showAd && (
                 <View
@@ -894,7 +896,7 @@ export default function HomeScreen() {
                   />
                 </View>
               )}
-            </>
+            </Animated.View>
           );
         }}
       />

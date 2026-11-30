@@ -134,18 +134,7 @@ export default function ActiveWorkoutScreen() {
 
   const volumeUnitText = measurementSystem === "metric" ? "kg" : "lbs";
 
-  if (!isLoaded || isStarting) {
-    return (
-      <View style={[styles.container, styles.emptyContainer]}>
-        <ActivityIndicator size="large" color={colors.primary} />
-      </View>
-    );
-  }
-
-  if (!activeRoutine)
-    return <EmptyWorkoutView router={router} styles={styles} t={t} />;
-
-  const isReadonly = !!activeRoutine.originalCreatorId;
+  const isReadonly = !!activeRoutine?.originalCreatorId;
 
   /**
    * Abre el modal para editar el tiempo de descanso de un ejercicio específico. Guarda temporalmente el ID del ejercicio y el tiempo de descanso actual para su edición.
@@ -315,11 +304,23 @@ export default function ActiveWorkoutScreen() {
     ],
   );
 
-  const activeExUnitModal = activeRoutine.exercises.find(
+  const activeExUnitModal = activeRoutine?.exercises.find(
     (e) => e.id === unitModalExId,
   );
   const isCardioModal =
     activeExUnitModal?.exerciseDetails.muscleGroup === "cardio";
+
+  // Los returns anticipados van después de todos los hooks (reglas de hooks de React).
+  if (!isLoaded || isStarting) {
+    return (
+      <View style={[styles.container, styles.emptyContainer]}>
+        <ActivityIndicator size="large" color={colors.primary} />
+      </View>
+    );
+  }
+
+  if (!activeRoutine)
+    return <EmptyWorkoutView router={router} styles={styles} t={t} />;
 
   return (
     <SafeAreaView style={[styles.container, { paddingTop: Platform.OS === 'android' ? insets.top : 0 }]}>

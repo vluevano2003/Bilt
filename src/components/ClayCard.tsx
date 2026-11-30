@@ -1,7 +1,11 @@
 import React from 'react';
-import { StyleProp, StyleSheet, TouchableOpacity, View, ViewStyle } from 'react-native';
+import { Pressable, StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
+import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useTheme } from '../context/ThemeContext';
 import { scale } from '../utils/Responsive';
+
+const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
+const PRESS = { duration: 120, easing: Easing.out(Easing.quad) };
 
 interface ClayCardProps {
   children: React.ReactNode;
@@ -12,58 +16,48 @@ interface ClayCardProps {
 }
 
 /**
- * Componente contenedor que aplica un estilo "Claymorfismo" (3D inflado)
- * mediante el uso de bordes direccionales (luces y sombras internas) y
- * una sombra exterior suave.
+ * Tarjeta base de la app: superficie plana con borde fino.
+ * (Mantiene el nombre ClayCard para no tocar sus 60+ usos.)
+ * Si recibe onPress, se encoge levemente al presionarla.
  */
-export const ClayCard: React.FC<ClayCardProps> = ({ children, style, color, onPress, activeOpacity = 0.8 }) => {
-  const { colors, isDarkMode } = useTheme();
-
-  const surfaceColor = color || colors.surface;
-
-  // Luces (top/left) y Sombras interiores (bottom/right) simuladas con bordes
-  const lightShadow = isDarkMode ? 'rgba(255, 255, 255, 0.08)' : 'rgba(255, 255, 255, 0.9)';
-  const darkShadow = isDarkMode ? 'rgba(0, 0, 0, 0.6)' : 'rgba(0, 0, 0, 0.12)';
-  const outerShadow = isDarkMode ? '#000000' : '#777777';
+export const ClayCard: React.FC<ClayCardProps> = ({ children, style, color, onPress, activeOpacity = 0.85 }) => {
+  const { colors } = useTheme();
+  const pressed = useSharedValue(0);
+  const pressStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: 1 - pressed.value * 0.025 }],
+    opacity: 1 - pressed.value * (1 - activeOpacity),
+  }));
 
   const cardStyles = [
     styles.baseCard,
     {
-      backgroundColor: surfaceColor,
-      shadowColor: outerShadow,
-      borderTopColor: lightShadow,
-      borderLeftColor: lightShadow,
-      borderBottomColor: darkShadow,
-      borderRightColor: darkShadow,
+      backgroundColor: color || colors.surface,
+      // Con color propio (p. ej. botones) el borde se funde con el fondo.
+      borderColor: color ? color : colors.border,
     },
-    style
+    style,
   ];
 
   if (onPress) {
     return (
-      <TouchableOpacity onPress={onPress} activeOpacity={activeOpacity} style={cardStyles}>
+      <AnimatedPressable
+        onPress={onPress}
+        onPressIn={() => { pressed.value = withTiming(1, PRESS); }}
+        onPressOut={() => { pressed.value = withTiming(0, PRESS); }}
+        accessibilityRole="button"
+        style={[cardStyles, pressStyle]}
+      >
         {children}
-      </TouchableOpacity>
+      </AnimatedPressable>
     );
   }
 
-  return (
-    <View style={cardStyles}>
-      {children}
-    </View>
-  );
+  return <View style={cardStyles}>{children}</View>;
 };
 
-/**
- * Estilos base del componente ClayCard
- */
 const styles = StyleSheet.create({
   baseCard: {
-    borderRadius: scale(22),
-    borderWidth: 2,
-    shadowOffset: { width: 4, height: 6 },
-    shadowOpacity: 0.15,
-    shadowRadius: 10,
-    elevation: 8,
-  }
+    borderRadius: scale(20),
+    borderWidth: StyleSheet.hairlineWidth * 2,
+  },
 });

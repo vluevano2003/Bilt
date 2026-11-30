@@ -2,6 +2,7 @@ import { AntDesign, Feather, FontAwesome5 } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Tabs } from "expo-router";
 import React, { useCallback, useState } from "react";
+import Animated, { FadeInDown } from "react-native-reanimated";
 import { useTranslation } from "react-i18next";
 import {
   ActivityIndicator,
@@ -190,7 +191,7 @@ const WorkoutHistoryList = ({
 
   return (
     <>
-      {userHistory.slice(0, historyLimit).map((session: any) => {
+      {userHistory.slice(0, historyLimit).map((session: any, index: number) => {
         const durationMins = formatDuration(session.durationSeconds);
         // Inferir el sistema de medición principal de la sesión para mostrar el volumen total en la unidad original
         let sessionSystem = measurementSystem;
@@ -214,8 +215,8 @@ const WorkoutHistoryList = ({
         const volumeUnit = sessionSystem === "metric" ? "kg" : "lbs";
 
         return (
+          <Animated.View key={session.id} entering={FadeInDown.delay(Math.min(index % 10, 8) * 60).duration(260)}>
           <ClayCard
-            key={session.id}
             style={[styles.routineCard, styles.historyCard]}
             onPress={() => openDetails(session)}
           >
@@ -242,6 +243,7 @@ const WorkoutHistoryList = ({
               </Text>
             </View>
           </ClayCard>
+          </Animated.View>
         );
       })}
       {userHistory.length > historyLimit && (

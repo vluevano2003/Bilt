@@ -1260,7 +1260,7 @@ export const RoutineEditorModal = ({ editor, isSaving, handleDelete }: any) => {
                             />
                           </View>
                         )}
-                        <View style={{ flex: 2 }}>
+                        <View style={{ flex: 1 }}>
                           <PrimaryButton
                             title={t("routines.save")}
                             onPress={editor.handleSaveRoutine}

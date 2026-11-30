@@ -42,3 +42,7 @@ Thumbs.db
 
 # Llaves de Firebase
 google-services.json
+# Agent skills
+.agents/
+.claude/
+skills-lock.json

@@ -225,7 +225,7 @@ export const getStyles = (colors: any) =>
       fontSize: moderateScale(14),
     },
     input: {
-      backgroundColor: "rgba(128, 128, 128, 0.1)",
+      backgroundColor: colors.surfaceAlt,
       color: colors.textPrimary,
       fontSize: moderateScale(16),
       fontWeight: "bold",
@@ -234,9 +234,9 @@ export const getStyles = (colors: any) =>
       alignSelf: "center",
       paddingVertical: verticalScale(6),
       paddingHorizontal: scale(4),
-      borderRadius: scale(6),
-      borderWidth: 1,
-      borderColor: colors.border,
+      borderRadius: scale(10),
+      borderWidth: 1.5,
+      borderColor: "transparent",
     },
     inputDisabled: {
       color: colors.textPrimary,
@@ -244,15 +244,15 @@ export const getStyles = (colors: any) =>
       borderColor: "transparent",
     },
     checkButton: {
-      width: scale(28),
-      height: verticalScale(24),
-      borderRadius: scale(4),
+      width: scale(30),
+      height: scale(30),
+      borderRadius: scale(9),
       justifyContent: "center",
       alignItems: "center",
     },
     checkButtonInactive: {
-      backgroundColor: colors.background,
-      borderWidth: 1,
+      backgroundColor: colors.surfaceAlt,
+      borderWidth: 1.5,
       borderColor: colors.border,
     },
     checkButtonActive: {
