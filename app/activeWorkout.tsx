@@ -106,6 +106,9 @@ export default function ActiveWorkoutScreen() {
 
   const [restEditExId, setRestEditExId] = useState<string | null>(null);
   const [tempRest, setTempRest] = useState(90);
+  // Copia de los números del resumen al cerrarlo: los datos se borran de inmediato
+  // y la pantalla baja mostrando solo el resumen, sin parpadear a ceros ni al estado vacío.
+  const [closingSummary, setClosingSummary] = useState<any>(null);
   const [unitModalExId, setUnitModalExId] = useState<string | null>(null);
   const [detailsExercise, setDetailsExercise] = useState<ExerciseType | null>(
     null,
@@ -311,7 +314,35 @@ export default function ActiveWorkoutScreen() {
   const isCardioModal =
     activeExUnitModal?.exerciseDetails.muscleGroup === "cardio";
 
+  const summary = (
+    <WorkoutSummaryModal
+      visible={showSummary || !!closingSummary}
+      insets={insets}
+      styles={styles}
+      t={t}
+      volumeUnitText={volumeUnitText}
+      formatTime={formatTime}
+      isSavingHistory={isSavingHistory}
+      {...(closingSummary ?? { elapsedSeconds, stats, muscleDistribution })}
+      handleCloseSummary={() => {
+        if (closingSummary) return;
+        setClosingSummary({ elapsedSeconds, stats, muscleDistribution });
+        handleCloseSummary();
+      }}
+    />
+  );
+
   // Los returns anticipados van después de todos los hooks (reglas de hooks de React).
+  // Misma raíz (View) e igual posición del resumen que en el render principal: así no se vuelve a montar.
+  if (closingSummary) {
+    return (
+      <View style={{ flex: 1 }}>
+        {null}
+        {summary}
+      </View>
+    );
+  }
+
   if (!isLoaded || isStarting) {
     return (
       <View style={[styles.container, styles.emptyContainer]}>
@@ -324,6 +355,7 @@ export default function ActiveWorkoutScreen() {
     return <EmptyWorkoutView router={router} styles={styles} t={t} />;
 
   return (
+    <View style={{ flex: 1 }}>
     <SafeAreaView style={[styles.container, { paddingTop: Platform.OS === 'android' ? insets.top : 0 }]}>
       {/*Header*/}
       <View style={styles.header}>
@@ -635,20 +667,6 @@ export default function ActiveWorkoutScreen() {
         </View>
       </Modal>
 
-      {/*Resumen de entrenamiento y selección de ejercicios*/}
-      <WorkoutSummaryModal
-        visible={showSummary}
-        insets={insets}
-        styles={styles}
-        t={t}
-        elapsedSeconds={elapsedSeconds}
-        stats={stats}
-        volumeUnitText={volumeUnitText}
-        formatTime={formatTime}
-        muscleDistribution={muscleDistribution}
-        handleCloseSummary={handleCloseSummary}
-        isSavingHistory={isSavingHistory}
-      />
 
       <ExerciseDetailsModal
         visible={!!detailsExercise}
@@ -688,5 +706,7 @@ export default function ActiveWorkoutScreen() {
         onConfirm={confirmSelectedExercises}
       />
     </SafeAreaView>
+    {summary}
+    </View>
   );
 }

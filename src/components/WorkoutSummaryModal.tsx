@@ -3,9 +3,9 @@ import React from "react";
 import {
   ActivityIndicator,
   Animated,
+  BackHandler,
   Easing,
   Dimensions,
-  Modal,
   SafeAreaView,
   ScrollView,
   StyleSheet,
@@ -20,6 +20,7 @@ import {
 } from "react-native-google-mobile-ads";
 import Reanimated, {
   FadeInDown,
+  SlideInDown,
   useAnimatedStyle,
   useSharedValue,
   withDelay,
@@ -137,17 +138,22 @@ export const WorkoutSummaryModal = ({
   muscleDistribution,
   handleCloseSummary,
   isSavingHistory,
-}: any) => (
-  <Modal
-    visible={visible}
-    animationType="slide"
-    transparent={false}
-    onRequestClose={() => {
-      if (!isSavingHistory) {
-        handleCloseSummary();
-      }
-    }}
-  >
+}: any) => {
+  // Botón "atrás" de Android: cierra el resumen (ya no es un Modal que lo maneje solo).
+  React.useEffect(() => {
+    if (!visible) return;
+    const sub = BackHandler.addEventListener("hardwareBackPress", () => {
+      if (!isSavingHistory) handleCloseSummary();
+      return true;
+    });
+    return () => sub.remove();
+  }, [visible, isSavingHistory, handleCloseSummary]);
+
+  if (!visible) return null;
+
+  // Capa dentro de la pantalla (no Modal): al cerrar baja junto con la pantalla como una sola hoja.
+  return (
+  <Reanimated.View entering={SlideInDown.duration(380)} style={[StyleSheet.absoluteFill, { zIndex: 1000, elevation: 1000 }]}>
     <SafeAreaView style={styles.summaryOverlay}>
       <ScrollView
         contentContainerStyle={{
@@ -313,5 +319,6 @@ export const WorkoutSummaryModal = ({
         </TouchableOpacity>
       </View>
     </SafeAreaView>
-  </Modal>
-);
+  </Reanimated.View>
+  );
+};
