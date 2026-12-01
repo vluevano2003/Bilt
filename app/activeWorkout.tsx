@@ -30,6 +30,7 @@ import { ExerciseHistoryModal } from "../src/components/ExerciseHistoryModal";
 import { ExerciseDetailsModal } from "../src/components/RoutinesModals";
 import { SetTypeSelectorModal } from "../src/components/SetTypeSelectorModal";
 import { WorkoutSummaryModal } from "../src/components/WorkoutSummaryModal";
+import { RestProgressBar } from "../src/components/RestProgressBar";
 import { useTheme } from "../src/context/ThemeContext";
 import { getStyles } from "../src/styles/ActiveWorkout.styles";
 
@@ -429,6 +430,7 @@ export default function ActiveWorkoutScreen() {
             },
           ]}
         >
+          <RestProgressBar remaining={restTimeRemaining} color={colors.primary} />
           <View style={{ flexDirection: "row", alignItems: "center" }}>
             <TouchableOpacity
               style={styles.floatingRestAdjustBtn}
