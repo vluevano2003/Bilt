@@ -629,7 +629,7 @@ export default function HomeScreen() {
   if (isLoading || isLoadingPacks || isLoadingActivity) {
     return (
       <View style={homeStyles.centeredContainer}>
-        <ActivityIndicator size="large" color={colors.primary} />
+        <ActivityIndicator size="large" color={colors.textSecondary} />
       </View>
     );
   }
@@ -672,8 +672,8 @@ export default function HomeScreen() {
           <RefreshControl
             refreshing={refreshing}
             onRefresh={onRefresh}
-            colors={[colors.primary]}
-            tintColor={colors.primary}
+            colors={[colors.textSecondary]}
+            tintColor={colors.textSecondary}
           />
         }
         ListHeaderComponent={
@@ -777,7 +777,7 @@ export default function HomeScreen() {
                     <FontAwesome
                       name="bookmark"
                       size={moderateScale(12)}
-                      color={colors.primary}
+                      color={colors.textSecondary}
                       style={homeStyles.bookmarkIcon}
                     />
                     <Text style={homeStyles.creatorText}>
@@ -796,7 +796,7 @@ export default function HomeScreen() {
                   <Feather
                     name="list"
                     size={moderateScale(14)}
-                    color={colors.primary}
+                    color={colors.textSecondary}
                     style={homeStyles.packRoutinesIcon}
                   />
                   <Text style={homeStyles.packRoutinesText}>
@@ -839,7 +839,7 @@ export default function HomeScreen() {
                       <FontAwesome
                         name="bookmark"
                         size={moderateScale(12)}
-                        color={colors.primary}
+                        color={colors.textSecondary}
                         style={homeStyles.bookmarkIcon}
                       />
                       <Text style={homeStyles.creatorText}>

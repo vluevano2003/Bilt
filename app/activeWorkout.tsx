@@ -315,7 +315,7 @@ export default function ActiveWorkoutScreen() {
   if (!isLoaded || isStarting) {
     return (
       <View style={[styles.container, styles.emptyContainer]}>
-        <ActivityIndicator size="large" color={colors.primary} />
+        <ActivityIndicator size="large" color={colors.textSecondary} />
       </View>
     );
   }
@@ -397,7 +397,7 @@ export default function ActiveWorkoutScreen() {
                   <Feather
                     name="plus"
                     size={moderateScale(20)}
-                    color={colors.primary}
+                    color={colors.textPrimary}
                     style={styles.addExerciseBtnIcon}
                   />
                   <Text style={styles.addExerciseBtnText}>

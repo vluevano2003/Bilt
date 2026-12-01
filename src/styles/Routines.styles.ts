@@ -39,14 +39,14 @@ export const getStyles = (colors: any) =>
       borderBottomWidth: 2,
       borderBottomColor: "transparent",
     },
-    activeTab: { borderBottomColor: colors.primary },
+    activeTab: { borderBottomColor: colors.textPrimary },
     tabText: {
       color: colors.textSecondary,
       fontSize: moderateScale(14),
       fontWeight: "600",
       textAlign: "center",
     },
-    activeTabText: { color: colors.primary },
+    activeTabText: { color: colors.textPrimary },
     listContainer: { padding: scale(20), paddingBottom: verticalScale(120) },
     routineCard: {
       padding: scale(15),

@@ -61,7 +61,7 @@ export const getStyles = (colors: any) =>
       height: scale(100),
       borderRadius: scale(50),
       borderWidth: 2,
-      borderColor: colors.primary,
+      borderColor: colors.border,
     },
     avatarText: {
       color: colors.textSecondary,
@@ -105,7 +105,7 @@ export const getStyles = (colors: any) =>
       marginTop: verticalScale(-5),
     },
     forgotPasswordText: {
-      color: colors.primary,
+      color: colors.textSecondary,
       fontSize: moderateScale(14),
       fontWeight: "600",
     },
@@ -146,7 +146,7 @@ export const getStyles = (colors: any) =>
     },
     selectableButtonActive: {
       borderColor: colors.primary,
-      backgroundColor: "rgba(204, 85, 0, 0.1)",
+      backgroundColor: colors.primarySoft,
     },
     selectableText: {
       color: colors.textSecondary,

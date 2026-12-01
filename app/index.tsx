@@ -177,7 +177,7 @@ export default function LoginScreen() {
   if (isAuthLoading || (user && hasProfile)) {
     return (
       <View style={{ flex: 1, backgroundColor: colors.background, justifyContent: "center", alignItems: "center" }}>
-        <ActivityIndicator size="large" color={colors.primary} />
+        <ActivityIndicator size="large" color={colors.textSecondary} />
       </View>
     );
   }

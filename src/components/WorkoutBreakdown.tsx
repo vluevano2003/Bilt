@@ -1,0 +1,189 @@
+import { Feather } from "@expo/vector-icons";
+import React from "react";
+import { StyleSheet, Text, View } from "react-native";
+import { useTranslation } from "react-i18next";
+import { useTheme } from "../context/ThemeContext";
+import { moderateScale, scale, verticalScale } from "../utils/Responsive";
+
+/**
+ * Bloques visuales compartidos por los detalles de entrenamiento (historial) y de rutina:
+ * mosaicos de estadísticas, tarjetas de ejercicio y tabla de series.
+ */
+
+/** Asa de arrastre de las hojas inferiores (estilo Spotify). */
+export const SheetHandle = () => {
+  const { colors } = useTheme();
+  return <View style={[s.handle, { backgroundColor: colors.border }]} />;
+};
+
+type Stat = { icon: React.ComponentProps<typeof Feather>["name"]; value: string; label: string };
+
+/** Fila de mosaicos con ícono, número grande y etiqueta. */
+export const StatTiles = ({ stats }: { stats: Stat[] }) => {
+  const { colors } = useTheme();
+  return (
+    <View style={s.tilesRow}>
+      {stats.map((st) => (
+        <View key={st.label} style={[s.tile, { backgroundColor: colors.surfaceAlt }]}>
+          <Feather name={st.icon} size={scale(16)} color={colors.textSecondary} />
+          <Text style={[s.tileValue, { color: colors.textPrimary }]} numberOfLines={1} adjustsFontSizeToFit>
+            {st.value}
+          </Text>
+          <Text style={[s.tileLabel, { color: colors.textSecondary }]} numberOfLines={1}>
+            {st.label}
+          </Text>
+        </View>
+      ))}
+    </View>
+  );
+};
+
+/** Peso y unidad de una serie tal como se mostraba antes (BW, +peso, barras, kg/lb). */
+const formatLoad = (set: any, t: any) => {
+  if (set.weightUnit === "bodyweight") return set.weight > 0 ? `BW +${set.weight}` : "BW";
+  if (["bars", "plates"].includes(set.weightUnit)) return `${set.weight} ${t(`unitSelection.${set.weightUnit}`)}`;
+  return `${set.weight} ${set.weightUnit === "lbs" ? "lb" : "kg"}`;
+};
+
+/**
+ * Lista de ejercicios en tarjetas. En "history" muestra la tabla de series;
+ * en "routine" solo el número de series.
+ */
+export const ExerciseBreakdownList = ({ exercises, mode }: { exercises: any[]; mode: "history" | "routine" }) => {
+  const { t } = useTranslation();
+  const { colors } = useTheme();
+
+  return (
+    <View>
+      <View style={s.sectionHeader}>
+        <Text style={[s.sectionTitle, { color: colors.textPrimary }]}>{t("routines.exercises")}</Text>
+        <Text style={[s.sectionCount, { color: colors.textSecondary }]}>{exercises?.length || 0}</Text>
+      </View>
+
+      {exercises?.map((exercise: any, index: number) => {
+        const details = exercise.exerciseDetails;
+        const name = details?.id ? t(`exercises.${details.id}`) : t("routines.exercise");
+        const isCardio = details?.muscleGroup === "cardio";
+        const sets = exercise.sets || [];
+
+        return (
+          <View key={index} style={[s.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+            <View style={s.cardHeader}>
+              <View style={[s.indexBadge, { backgroundColor: colors.surfaceAlt }]}>
+                <Text style={[s.indexText, { color: colors.textPrimary }]}>{index + 1}</Text>
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={[s.exerciseName, { color: colors.textPrimary }]}>{name}</Text>
+                {details?.muscleGroup && (
+                  <Text style={[s.muscle, { color: colors.textSecondary }]}>
+                    {t(`muscles.${details.muscleGroup}`)}
+                  </Text>
+                )}
+              </View>
+              {mode === "routine" && (
+                <View style={[s.chip, { backgroundColor: colors.surfaceAlt }]}>
+                  <Text style={[s.chipText, { color: colors.textPrimary }]}>
+                    {t("routines.n_sets", { count: sets.length })}
+                  </Text>
+                </View>
+              )}
+            </View>
+
+            {mode === "history" && sets.length > 0 && (
+              <View style={s.table}>
+                <View style={s.tableRow}>
+                  <Text style={[s.th, s.colSet, { color: colors.textSecondary }]}>{t("activeWorkout.set").toUpperCase()}</Text>
+                  <Text style={[s.th, s.colVal, { color: colors.textSecondary }]}>
+                    {(isCardio ? t(`activeWorkout.units.${sets[0]?.weightUnit}`) : t("activeWorkout.weight")).toUpperCase()}
+                  </Text>
+                  <Text style={[s.th, s.colVal, { color: colors.textSecondary }]}>
+                    {isCardio ? "MIN" : t("activeWorkout.reps").toUpperCase()}
+                  </Text>
+                </View>
+                {sets.map((set: any, setIdx: number) => (
+                  <View
+                    key={setIdx}
+                    style={[s.tableRow, s.setRow, setIdx % 2 === 0 && { backgroundColor: colors.surfaceAlt }]}
+                  >
+                    <View style={s.colSet}>
+                      <View style={[s.setBadge, { borderColor: colors.border }]}>
+                        <Text style={[s.setBadgeText, { color: colors.textPrimary }]}>{setIdx + 1}</Text>
+                      </View>
+                    </View>
+                    <Text style={[s.td, s.colVal, { color: colors.textPrimary }]}>
+                      {isCardio ? set.weight : formatLoad(set, t)}
+                    </Text>
+                    <Text style={[s.td, s.colVal, { color: colors.textPrimary }]}>{set.reps}</Text>
+                  </View>
+                ))}
+              </View>
+            )}
+          </View>
+        );
+      })}
+    </View>
+  );
+};
+
+const s = StyleSheet.create({
+  handle: {
+    alignSelf: "center",
+    width: scale(40),
+    height: verticalScale(5),
+    borderRadius: 3,
+    marginBottom: verticalScale(14),
+  },
+  tilesRow: { flexDirection: "row", gap: scale(8), marginBottom: verticalScale(24) },
+  tile: {
+    flex: 1,
+    borderRadius: scale(14),
+    paddingVertical: verticalScale(12),
+    paddingHorizontal: scale(10),
+    gap: verticalScale(4),
+  },
+  tileValue: { fontSize: moderateScale(18), fontWeight: "800", fontVariant: ["tabular-nums"] },
+  tileLabel: { fontSize: moderateScale(11), fontWeight: "600" },
+  sectionHeader: {
+    flexDirection: "row",
+    alignItems: "baseline",
+    gap: scale(8),
+    marginBottom: verticalScale(12),
+  },
+  sectionTitle: { fontSize: moderateScale(18), fontWeight: "800" },
+  sectionCount: { fontSize: moderateScale(14), fontWeight: "600" },
+  card: {
+    borderRadius: scale(16),
+    borderWidth: StyleSheet.hairlineWidth * 2,
+    padding: scale(14),
+    marginBottom: verticalScale(12),
+  },
+  cardHeader: { flexDirection: "row", alignItems: "center", gap: scale(12) },
+  indexBadge: {
+    width: scale(32),
+    height: scale(32),
+    borderRadius: scale(10),
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  indexText: { fontSize: moderateScale(14), fontWeight: "800" },
+  exerciseName: { fontSize: moderateScale(15), fontWeight: "700" },
+  muscle: { fontSize: moderateScale(12), marginTop: verticalScale(2) },
+  chip: { paddingHorizontal: scale(10), paddingVertical: verticalScale(4), borderRadius: scale(12) },
+  chipText: { fontSize: moderateScale(12), fontWeight: "700" },
+  table: { marginTop: verticalScale(12) },
+  tableRow: { flexDirection: "row", alignItems: "center", paddingHorizontal: scale(6) },
+  setRow: { paddingVertical: verticalScale(8), borderRadius: scale(10) },
+  th: { fontSize: moderateScale(11), fontWeight: "700", letterSpacing: 0.5, paddingBottom: verticalScale(6) },
+  td: { fontSize: moderateScale(15), fontWeight: "700", fontVariant: ["tabular-nums"] },
+  colSet: { width: scale(56) },
+  colVal: { flex: 1, textAlign: "center" },
+  setBadge: {
+    width: scale(26),
+    height: scale(26),
+    borderRadius: scale(13),
+    borderWidth: 1.5,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  setBadgeText: { fontSize: moderateScale(12), fontWeight: "800" },
+});

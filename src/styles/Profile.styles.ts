@@ -57,7 +57,7 @@ export const getStyles = (colors: any) =>
       height: scale(100),
       borderRadius: scale(50),
       borderWidth: 2,
-      borderColor: colors.primary,
+      borderColor: colors.border,
     },
     editBadge: {
       position: "absolute",
@@ -217,7 +217,7 @@ export const getStyles = (colors: any) =>
       borderBottomWidth: 2,
       borderColor: "transparent",
     },
-    segmentButtonActive: { borderColor: colors.primary },
+    segmentButtonActive: { borderColor: colors.textPrimary },
 
     //Botones de segmento para formularios (editar perfil, cambiar contraseña, etc.)
     formSegmentContainer: {
@@ -284,7 +284,7 @@ export const getStyles = (colors: any) =>
       borderColor: colors.border,
       marginBottom: verticalScale(40),
     },
-    loadMoreText: { color: colors.primary, fontWeight: "bold" },
+    loadMoreText: { color: colors.textPrimary, fontWeight: "bold" },
     routineCard: {
       padding: scale(15),
       marginBottom: verticalScale(15),
@@ -468,7 +468,7 @@ export const getStyles = (colors: any) =>
       borderRadius: scale(22),
       marginRight: scale(15),
       borderWidth: 1,
-      borderColor: colors.primary,
+      borderColor: colors.border,
     },
     socialListAvatarPlaceholder: {
       width: scale(44),

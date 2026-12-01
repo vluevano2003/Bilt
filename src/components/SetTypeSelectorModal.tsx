@@ -66,7 +66,7 @@ export const SetTypeSelectorModal = ({ visible, onClose, onSelect, currentType }
                       flexDirection: "row",
                       alignItems: "center",
                       padding: scale(12),
-                      backgroundColor: isSelected ? "rgba(204, 85, 0, 0.1)" : colors.surface,
+                      backgroundColor: isSelected ? colors.primarySoft : colors.surface,
                       borderRadius: scale(10),
                       marginBottom: verticalScale(10),
                       borderWidth: 1,

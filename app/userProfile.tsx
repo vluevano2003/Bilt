@@ -215,7 +215,7 @@ export default function UserProfileScreen() {
   if (profile.isLoading) {
     return (
       <View style={[styles.container, { justifyContent: "center" }]}>
-        <ActivityIndicator size="large" color={colors.primary} />
+        <ActivityIndicator size="large" color={colors.textSecondary} />
       </View>
     );
   }
@@ -287,8 +287,8 @@ export default function UserProfileScreen() {
           <RefreshControl
             refreshing={refreshing}
             onRefresh={onRefresh}
-            colors={[colors.primary]}
-            tintColor={colors.primary}
+            colors={[colors.textSecondary]}
+            tintColor={colors.textSecondary}
           />
         }
       >
@@ -338,7 +338,7 @@ export default function UserProfileScreen() {
 
                   <View style={{ paddingHorizontal: scale(20) }}>
                     {isLoadingActivity ? (
-                      <ActivityIndicator size="small" color={colors.primary} />
+                      <ActivityIndicator size="small" color={colors.textSecondary} />
                     ) : activeTab === "routines" ? (
                       displayedUserRoutines.length > 0 ? (
                         displayedUserRoutines.map((routine: any) => (
@@ -372,7 +372,7 @@ export default function UserProfileScreen() {
                                     : "bookmark-o"
                                 }
                                 size={moderateScale(22)}
-                                color={colors.primary}
+                                color={colors.textPrimary}
                               />
                             </TouchableOpacity>
                           </ClayCard>
@@ -416,7 +416,7 @@ export default function UserProfileScreen() {
                       )
                     ) : activeTab === "achievements" ? (
                       achievementsLoading ? (
-                        <ActivityIndicator size="small" color={colors.primary} />
+                        <ActivityIndicator size="small" color={colors.textSecondary} />
                       ) : (
                         <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' }}>
                           {ACHIEVEMENTS_LIST.map((ach) => {

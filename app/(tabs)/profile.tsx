@@ -180,7 +180,7 @@ const WorkoutHistoryList = ({
   openDetails,
 }: any) => {
   if (isLoadingActivity) {
-    return <ActivityIndicator size="small" color={colors.primary} />;
+    return <ActivityIndicator size="small" color={colors.textSecondary} />;
   }
 
   if (userHistory.length === 0) {
@@ -260,7 +260,7 @@ const WorkoutHistoryList = ({
 
 const AchievementsList = ({ achievements, loading, colors, styles, t, totalWorkouts, currentWeeklyStreak }: any) => {
   if (loading) {
-    return <ActivityIndicator size="small" color={colors.primary} />;
+    return <ActivityIndicator size="small" color={colors.textSecondary} />;
   }
 
   return (
@@ -278,7 +278,7 @@ const AchievementsList = ({ achievements, loading, colors, styles, t, totalWorko
             alignItems: 'center',
             opacity: earned ? 1 : 0.5,
             borderWidth: 1,
-            borderColor: earned ? colors.primary : colors.border
+            borderColor: earned ? colors.textSecondary : colors.border
           }}>
             <View style={{ 
               width: moderateScale(50), 
@@ -485,7 +485,7 @@ export default function ProfileScreen() {
   if (isLoading) {
     return (
       <View style={[styles.container, { justifyContent: "center" }]}>
-        <ActivityIndicator size="large" color={colors.primary} />
+        <ActivityIndicator size="large" color={colors.textSecondary} />
       </View>
     );
   }
@@ -514,8 +514,8 @@ export default function ProfileScreen() {
           <RefreshControl
             refreshing={refreshing}
             onRefresh={onRefresh}
-            colors={[colors.primary]}
-            tintColor={colors.primary}
+            colors={[colors.textSecondary]}
+            tintColor={colors.textSecondary}
           />
         }
       >
@@ -536,11 +536,11 @@ export default function ProfileScreen() {
 
           <View style={styles.historySectionContainer}>
             <View style={{ flexDirection: "row", justifyContent: "space-around", marginBottom: verticalScale(15), borderBottomWidth: 1, borderBottomColor: colors.border }}>
-              <TouchableOpacity onPress={() => setActiveTab("history")} style={{ paddingBottom: verticalScale(8), borderBottomWidth: 2, borderBottomColor: activeTab === "history" ? colors.primary : "transparent" }}>
-                <Text style={[styles.label, { color: activeTab === "history" ? colors.primary : colors.textSecondary }]}>{t("profile.workoutHistory")}</Text>
+              <TouchableOpacity onPress={() => setActiveTab("history")} style={{ paddingBottom: verticalScale(8), borderBottomWidth: 2, borderBottomColor: activeTab === "history" ? colors.textPrimary : "transparent" }}>
+                <Text style={[styles.label, { color: activeTab === "history" ? colors.textPrimary : colors.textSecondary }]}>{t("profile.workoutHistory")}</Text>
               </TouchableOpacity>
-              <TouchableOpacity onPress={() => setActiveTab("achievements")} style={{ paddingBottom: verticalScale(8), borderBottomWidth: 2, borderBottomColor: activeTab === "achievements" ? colors.primary : "transparent" }}>
-                <Text style={[styles.label, { color: activeTab === "achievements" ? colors.primary : colors.textSecondary }]}>{t("profile.achievements", { defaultValue: "Logros" })}</Text>
+              <TouchableOpacity onPress={() => setActiveTab("achievements")} style={{ paddingBottom: verticalScale(8), borderBottomWidth: 2, borderBottomColor: activeTab === "achievements" ? colors.textPrimary : "transparent" }}>
+                <Text style={[styles.label, { color: activeTab === "achievements" ? colors.textPrimary : colors.textSecondary }]}>{t("profile.achievements", { defaultValue: "Logros" })}</Text>
               </TouchableOpacity>
             </View>
 

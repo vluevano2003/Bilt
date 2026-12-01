@@ -107,8 +107,8 @@ export const ExerciseHistoryModal = ({ visible, onClose, exerciseName, historyDa
                   <Text style={{ fontSize: moderateScale(11), color: colors.textSecondary, textAlign: "center", marginBottom: verticalScale(5) }} numberOfLines={1}>
                     {t("historyModal.maxVolume")}
                   </Text>
-                  <View style={{ backgroundColor: colors.surface, padding: moderateScale(10), borderRadius: scale(12), alignItems: "center", width: "100%", minHeight: verticalScale(75), justifyContent: "center", borderWidth: 1, borderColor: colors.primary, shadowColor: colors.primary, shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.3, shadowRadius: 5, elevation: 5 }}>
-                    <Text style={{ fontSize: moderateScale(13), fontWeight: "bold", color: colors.primary, textAlign: "center" }}>
+                  <View style={{ backgroundColor: colors.surface, padding: moderateScale(10), borderRadius: scale(12), alignItems: "center", width: "100%", minHeight: verticalScale(75), justifyContent: "center", borderWidth: 1, borderColor: colors.border, shadowColor: "#000", shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.3, shadowRadius: 5, elevation: 5 }}>
+                    <Text style={{ fontSize: moderateScale(13), fontWeight: "bold", color: colors.textPrimary, textAlign: "center" }}>
                       {historyData.maxVolume > 0 ? `${historyData.maxVolume.toLocaleString()} ${historyData.maxVolumeUnit === "lbs" ? "lb" : historyData.maxVolumeUnit}` : "-"}
                     </Text>
                     {historyData.maxVolumeSets && historyData.maxVolumeSets.length > 0 && (
@@ -134,8 +134,8 @@ export const ExerciseHistoryModal = ({ visible, onClose, exerciseName, historyDa
                   <Text style={{ fontSize: moderateScale(11), color: colors.textSecondary, textAlign: "center", marginBottom: verticalScale(5) }} numberOfLines={1}>
                     {t("historyModal.maxWeight")}
                   </Text>
-                  <View style={{ backgroundColor: colors.surface, padding: moderateScale(10), borderRadius: scale(12), alignItems: "center", width: "100%", minHeight: verticalScale(90), justifyContent: "center", borderWidth: 1, borderColor: colors.primary, shadowColor: colors.primary, shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.3, shadowRadius: 5, elevation: 5 }}>
-                    <Text style={{ fontSize: moderateScale(15), fontWeight: "bold", color: colors.primary, textAlign: "center" }}>
+                  <View style={{ backgroundColor: colors.surface, padding: moderateScale(10), borderRadius: scale(12), alignItems: "center", width: "100%", minHeight: verticalScale(90), justifyContent: "center", borderWidth: 1, borderColor: colors.border, shadowColor: "#000", shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.3, shadowRadius: 5, elevation: 5 }}>
+                    <Text style={{ fontSize: moderateScale(15), fontWeight: "bold", color: colors.textPrimary, textAlign: "center" }}>
                       {historyData.maxWeight > 0 ? `${historyData.maxWeight.toLocaleString()} ${historyData.maxWeightUnit === "lbs" ? "lb" : historyData.maxWeightUnit}` : "-"}
                     </Text>
                     {historyData.maxWeightSet && (
@@ -164,8 +164,8 @@ export const ExerciseHistoryModal = ({ visible, onClose, exerciseName, historyDa
                       <Text style={{ fontSize: moderateScale(11), color: colors.textSecondary, textAlign: "center", marginBottom: verticalScale(5) }} numberOfLines={1}>
                         {t("historyModal.maxBars")}
                       </Text>
-                      <View style={{ backgroundColor: colors.surface, padding: moderateScale(10), borderRadius: scale(12), alignItems: "center", width: "100%", minHeight: verticalScale(75), justifyContent: "center", borderWidth: 1, borderColor: colors.primary, shadowColor: colors.primary, shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.3, shadowRadius: 5, elevation: 5 }}>
-                        <Text style={{ fontSize: moderateScale(13), fontWeight: "bold", color: colors.primary, textAlign: "center" }}>
+                      <View style={{ backgroundColor: colors.surface, padding: moderateScale(10), borderRadius: scale(12), alignItems: "center", width: "100%", minHeight: verticalScale(75), justifyContent: "center", borderWidth: 1, borderColor: colors.border, shadowColor: "#000", shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.3, shadowRadius: 5, elevation: 5 }}>
+                        <Text style={{ fontSize: moderateScale(13), fontWeight: "bold", color: colors.textPrimary, textAlign: "center" }}>
                           {historyData.maxBars}
                         </Text>
                       </View>
@@ -176,8 +176,8 @@ export const ExerciseHistoryModal = ({ visible, onClose, exerciseName, historyDa
                       <Text style={{ fontSize: moderateScale(11), color: colors.textSecondary, textAlign: "center", marginBottom: verticalScale(5) }} numberOfLines={1}>
                         {t("historyModal.maxPlates")}
                       </Text>
-                      <View style={{ backgroundColor: colors.surface, padding: moderateScale(10), borderRadius: scale(12), alignItems: "center", width: "100%", minHeight: verticalScale(75), justifyContent: "center", borderWidth: 1, borderColor: colors.primary, shadowColor: colors.primary, shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.3, shadowRadius: 5, elevation: 5 }}>
-                        <Text style={{ fontSize: moderateScale(13), fontWeight: "bold", color: colors.primary, textAlign: "center" }}>
+                      <View style={{ backgroundColor: colors.surface, padding: moderateScale(10), borderRadius: scale(12), alignItems: "center", width: "100%", minHeight: verticalScale(75), justifyContent: "center", borderWidth: 1, borderColor: colors.border, shadowColor: "#000", shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.3, shadowRadius: 5, elevation: 5 }}>
+                        <Text style={{ fontSize: moderateScale(13), fontWeight: "bold", color: colors.textPrimary, textAlign: "center" }}>
                           {historyData.maxPlates}
                         </Text>
                       </View>

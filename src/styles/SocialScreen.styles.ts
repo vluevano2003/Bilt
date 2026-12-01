@@ -19,9 +19,9 @@ export const getStyles = (colors: any) =>
       fontWeight: "600",
     },
     tabTextActive: {
-      color: colors.primary,
+      color: colors.textPrimary,
       borderBottomWidth: 2,
-      borderBottomColor: colors.primary,
+      borderBottomColor: colors.textPrimary,
       paddingBottom: verticalScale(5),
     },
     content: { paddingHorizontal: scale(20), flex: 1 },
@@ -66,7 +66,7 @@ export const getStyles = (colors: any) =>
       borderRadius: scale(25),
       marginRight: scale(15),
       borderWidth: 1,
-      borderColor: colors.primary,
+      borderColor: colors.border,
     },
     userAvatarPlaceholder: {
       width: scale(50),
@@ -102,7 +102,7 @@ export const getStyles = (colors: any) =>
       borderRadius: scale(20),
       marginRight: scale(12),
       borderWidth: 1,
-      borderColor: colors.primary,
+      borderColor: colors.border,
     },
     feedAvatarPlaceholder: {
       width: scale(40),
@@ -136,7 +136,7 @@ export const getStyles = (colors: any) =>
       fontWeight: "bold",
     },
     historyClearText: {
-      color: colors.primary,
+      color: colors.textSecondary,
       fontSize: moderateScale(14),
       fontWeight: "500",
     },
@@ -157,7 +157,7 @@ export const getStyles = (colors: any) =>
       borderColor: colors.border,
     },
     feedTitle: {
-      color: colors.primary,
+      color: colors.textPrimary,
       fontWeight: "bold",
       fontSize: moderateScale(16),
       marginBottom: verticalScale(6),
@@ -194,7 +194,7 @@ export const getStyles = (colors: any) =>
       marginBottom: verticalScale(40),
     },
     loadMoreText: {
-      color: colors.primary,
+      color: colors.textPrimary,
       fontWeight: "bold",
     },
     emptyText: {

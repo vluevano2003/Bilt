@@ -1,12 +1,12 @@
 import { useProfile } from "@/hooks/useProfile";
-import { AntDesign, Feather } from "@expo/vector-icons";
+import { AntDesign } from "@expo/vector-icons";
 import React from "react";
 import { Modal, ScrollView, Text, TouchableOpacity, View } from "react-native";
-import { moderateScale, scale, verticalScale } from "../utils/Responsive";
+import { scale, verticalScale } from "../utils/Responsive";
+import { ExerciseBreakdownList, SheetHandle, StatTiles } from "./WorkoutBreakdown";
 import {
   calculateSessionVolume,
   formatDuration,
-  getConvertedWeight,
 } from "../utils/workoutCalculations";
 
 /**
@@ -59,6 +59,7 @@ export const WorkoutDetailsModal = ({
             },
           ]}
         >
+          <SheetHandle />
           <View style={styles.modalHeader}>
             <Text style={[styles.modalTitle, { color: colors.textPrimary }]}>
               {selectedItem?.routineName}
@@ -75,164 +76,23 @@ export const WorkoutDetailsModal = ({
             showsVerticalScrollIndicator={false}
             contentContainerStyle={{ paddingBottom: verticalScale(50) }}
           >
-            <View
-              style={{
-                flexDirection: "row",
-                justifyContent: "flex-start",
-                alignItems: "center",
-                gap: scale(20),
-                marginBottom: verticalScale(25),
-              }}
-            >
-              <View
-                style={{
-                  flexDirection: "row",
-                  alignItems: "center",
-                  gap: scale(6),
-                }}
-              >
-                <Feather
-                  name="clock"
-                  size={scale(16)}
-                  color={colors.textPrimary}
-                />
-                <Text
-                  style={{
-                    color: colors.textPrimary,
-                    fontSize: moderateScale(15),
-                    fontWeight: "500",
-                  }}
-                >
-                  {formatDuration(selectedItem?.durationSeconds)} min
-                </Text>
-              </View>
-              <View
-                style={{
-                  flexDirection: "row",
-                  alignItems: "center",
-                  gap: scale(6),
-                }}
-              >
-                <Feather
-                  name="activity"
-                  size={scale(16)}
-                  color={colors.textPrimary}
-                />
-                <Text
-                  style={{
-                    color: colors.textPrimary,
-                    fontSize: moderateScale(15),
-                    fontWeight: "500",
-                  }}
-                >
-                  {calculateSessionVolume(
-                    selectedItem,
-                    sessionSystem,
-                    userWeight,
-                  )}{" "}
-                  {sessionSystem === "metric" ? "kg" : "lbs"}
-                </Text>
-              </View>
-            </View>
-
-            <Text
-              style={[
-                styles.label,
+            <StatTiles
+              stats={[
+                { icon: "clock", value: `${formatDuration(selectedItem?.durationSeconds)} min`, label: t("activeWorkout.duration") },
                 {
-                  marginBottom: verticalScale(15),
-                  color: colors.textPrimary,
-                  fontSize: moderateScale(16),
+                  icon: "activity",
+                  value: `${calculateSessionVolume(selectedItem, sessionSystem, userWeight)} ${sessionSystem === "metric" ? "kg" : "lbs"}`,
+                  label: t("activeWorkout.totalVolume"),
+                },
+                {
+                  icon: "layers",
+                  value: String((selectedItem?.exercises || []).reduce((n: number, ex: any) => n + (ex.sets?.length || 0), 0)),
+                  label: t("routines.sets"),
                 },
               ]}
-            >
-              {t("routines.exercises")}:
-            </Text>
+            />
 
-            {selectedItem?.exercises?.map((exercise: any, index: number) => {
-              const exerciseName = exercise.exerciseDetails?.id
-                ? t(`exercises.${exercise.exerciseDetails.id}`)
-                : t("routines.exercise");
-
-              const isCardio =
-                exercise.exerciseDetails?.muscleGroup === "cardio";
-
-              return (
-                <View
-                  key={index}
-                  style={{
-                    marginBottom: verticalScale(25),
-                    paddingLeft: scale(5),
-                  }}
-                >
-                  <Text
-                    style={{
-                      color: colors.textPrimary,
-                      fontSize: moderateScale(16),
-                      fontWeight: "bold",
-                      marginBottom: verticalScale(10),
-                    }}
-                  >
-                    • {exerciseName}
-                  </Text>
-                  {exercise.sets?.map((set: any, setIdx: number) => {
-                    let displayUnit = "";
-                    let displayWeight = set.weight;
-
-                    if (isCardio) {
-                      return (
-                        <Text
-                          key={setIdx}
-                          style={{
-                            color: colors.textSecondary,
-                            marginLeft: scale(15),
-                            fontSize: moderateScale(14),
-                            marginBottom: verticalScale(6),
-                          }}
-                        >
-                          Set {setIdx + 1}: {set.weight}{" "}
-                          {t(`activeWorkout.units.${set.weightUnit}`)} x{" "}
-                          {set.reps} min
-                        </Text>
-                      );
-                    }
-
-                    if (
-                      ["bars", "plates", "bodyweight"].includes(set.weightUnit)
-                    ) {
-                      displayUnit = t(`unitSelection.${set.weightUnit}`);
-                      if (set.weightUnit === "bodyweight" && set.weight === 0) {
-                        displayWeight = "";
-                      } else if (
-                        set.weightUnit === "bodyweight" &&
-                        set.weight > 0
-                      ) {
-                        displayWeight = `+${set.weight}`;
-                      }
-                    } else {
-                      displayWeight = set.weight;
-                      displayUnit = set.weightUnit === "lbs" ? "lb" : "kg";
-                    }
-
-                    return (
-                      <Text
-                        key={setIdx}
-                        style={{
-                          color: colors.textSecondary,
-                          marginLeft: scale(15),
-                          fontSize: moderateScale(14),
-                          marginBottom: verticalScale(6),
-                        }}
-                      >
-                        Set {setIdx + 1}: {set.reps} reps{" "}
-                        {set.weightUnit === "bodyweight" && set.weight === 0
-                          ? "BW"
-                          : `x ${displayWeight} ${displayUnit}`}
-                      </Text>
-                    );
-                  })}
-                </View>
-              );
-            })}
+            <ExerciseBreakdownList exercises={selectedItem?.exercises} mode="history" />
           </ScrollView>
         </View>
       </View>

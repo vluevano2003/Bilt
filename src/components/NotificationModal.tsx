@@ -143,7 +143,7 @@ export function NotificationModal({
           {loading ? (
             <ActivityIndicator
               size="large"
-              color={colors.primary}
+              color={colors.textSecondary}
               style={{ marginTop: verticalScale(50) }}
             />
           ) : requestsList.length === 0 && historyList.length === 0 ? (

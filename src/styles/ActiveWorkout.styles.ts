@@ -21,7 +21,7 @@ export const getStyles = (colors: any) =>
       marginTop: verticalScale(20),
     },
     emptyBtnText: {
-      color: colors.primary,
+      color: colors.textPrimary,
     },
 
     //Cabecera
@@ -79,7 +79,7 @@ export const getStyles = (colors: any) =>
       fontWeight: "bold",
     },
     statValuePrimary: {
-      color: colors.primary,
+      color: colors.textPrimary,
     },
 
     //Tarjeta de ejercicio
@@ -92,9 +92,9 @@ export const getStyles = (colors: any) =>
       borderColor: colors.border,
     },
     exerciseCardActive: {
-      borderColor: colors.primary,
+      borderColor: colors.textSecondary,
       elevation: 10,
-      shadowColor: colors.primary,
+      shadowColor: "#000",
       shadowOffset: { width: 0, height: verticalScale(4) },
       shadowOpacity: 0.3,
       shadowRadius: scale(5),
@@ -110,7 +110,7 @@ export const getStyles = (colors: any) =>
       flex: 1,
     },
     exerciseName: {
-      color: colors.primary,
+      color: colors.textPrimary,
       fontSize: moderateScale(18),
       fontWeight: "bold",
     },
@@ -124,7 +124,7 @@ export const getStyles = (colors: any) =>
       marginBottom: verticalScale(15),
     },
     exerciseRestText: {
-      color: colors.primary,
+      color: colors.textSecondary,
       fontSize: moderateScale(13),
       fontWeight: "600",
       marginLeft: scale(6),
@@ -159,15 +159,15 @@ export const getStyles = (colors: any) =>
     },
     colInputHeader: { flex: 1, alignItems: "center", justifyContent: "center" },
     unitButton: {
-      backgroundColor: "rgba(234, 88, 12, 0.1)",
+      backgroundColor: colors.surfaceAlt,
       paddingHorizontal: scale(10),
       paddingVertical: verticalScale(4),
-      borderRadius: scale(6),
+      borderRadius: scale(12),
       borderWidth: 1,
-      borderColor: "rgba(234, 88, 12, 0.3)",
+      borderColor: colors.border,
     },
     unitButtonText: {
-      color: colors.primary,
+      color: colors.textPrimary,
       fontSize: moderateScale(11),
       fontWeight: "900",
       textTransform: "uppercase",
@@ -283,16 +283,16 @@ export const getStyles = (colors: any) =>
       alignItems: "center",
       justifyContent: "center",
       paddingVertical: verticalScale(12),
-      backgroundColor: "rgba(234, 88, 12, 0.1)",
+      backgroundColor: "transparent",
       borderRadius: scale(8),
       borderWidth: 1,
-      borderColor: colors.primary,
+      borderColor: colors.border,
       borderStyle: "dashed",
       marginBottom: verticalScale(20),
     },
     addExerciseBtnIcon: { marginRight: scale(8) },
     addExerciseBtnText: {
-      color: colors.primary,
+      color: colors.textPrimary,
       fontWeight: "bold",
       fontSize: moderateScale(16),
     },
@@ -321,9 +321,6 @@ export const getStyles = (colors: any) =>
       justifyContent: "space-between",
       paddingHorizontal: scale(20),
       paddingTop: verticalScale(20),
-      borderTopLeftRadius: scale(24),
-      borderTopRightRadius: scale(24),
-      overflow: "hidden",
       borderTopColor: colors.border,
       borderTopWidth: 1,
       elevation: 10,
@@ -433,7 +430,7 @@ export const getStyles = (colors: any) =>
     },
     unitOptionBtnLast: { borderBottomWidth: 0 },
     unitOptionTitle: {
-      color: colors.primary,
+      color: colors.textPrimary,
       fontSize: moderateScale(16),
       fontWeight: "bold",
       marginBottom: verticalScale(4),

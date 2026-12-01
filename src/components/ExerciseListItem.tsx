@@ -161,7 +161,7 @@ export const ExerciseListItem = React.memo(
               onOpenRest(exercise.id, exercise.restTimeSeconds || 90)
             }
           >
-            <Feather name="clock" size={scale(14)} color={colors.primary} />
+            <Feather name="clock" size={scale(14)} color={colors.textSecondary} />
             <Text style={styles.exerciseRestText}>
               {t("activeWorkout.restTimer")}:{" "}
               {Math.floor((exercise.restTimeSeconds || 90) / 60)}:

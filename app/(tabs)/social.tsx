@@ -467,7 +467,7 @@ export default function SocialScreen() {
             {isSearching ? (
               <ActivityIndicator
                 size="large"
-                color={colors.primary}
+                color={colors.textSecondary}
                 style={styles.searchLoader}
               />
             ) : searchQuery.length >= 2 ? (
@@ -535,7 +535,7 @@ export default function SocialScreen() {
             {loadingFeed && feed.length === 0 ? (
               <ActivityIndicator
                 size="large"
-                color={colors.primary}
+                color={colors.textSecondary}
                 style={styles.feedLoader}
               />
             ) : feed.length > 0 ? (
@@ -564,8 +564,8 @@ export default function SocialScreen() {
                   <RefreshControl
                     refreshing={refreshing}
                     onRefresh={handleRefresh}
-                    tintColor={colors.primary}
-                    colors={[colors.primary]}
+                    tintColor={colors.textSecondary}
+                    colors={[colors.textSecondary]}
                   />
                 }
                 ListFooterComponent={() => {

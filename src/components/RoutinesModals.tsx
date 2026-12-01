@@ -219,17 +219,17 @@ export const ExerciseDetailsModal = ({ visible, onClose, exercise }: any) => {
               >
                 <View
                   style={{
-                    backgroundColor: "rgba(234, 88, 12, 0.1)",
+                    backgroundColor: colors.surfaceAlt,
                     paddingHorizontal: scale(12),
                     paddingVertical: verticalScale(6),
                     borderRadius: scale(20),
                     borderWidth: 1,
-                    borderColor: colors.primary,
+                    borderColor: colors.border,
                   }}
                 >
                   <Text
                     style={{
-                      color: colors.primary,
+                      color: colors.textSecondary,
                       fontWeight: "bold",
                       fontSize: moderateScale(12),
                     }}
@@ -520,7 +520,7 @@ export const CreatePackModal = ({
                         <Feather
                           name="plus-circle"
                           size={scale(20)}
-                          color={colors.primary}
+                          color={colors.textPrimary}
                           style={{ marginRight: scale(15) }}
                         />
                         <Text
@@ -551,7 +551,7 @@ export const CreatePackModal = ({
                       </Text>
                       <Text
                         style={{
-                          color: colors.primary,
+                          color: colors.textSecondary,
                           fontWeight: "bold",
                           fontSize: moderateScale(12),
                         }}
@@ -656,7 +656,7 @@ export const PackDetailsModal = ({
                 <Feather
                   name="edit-2"
                   size={scale(20)}
-                  color={colors.primary}
+                  color={colors.textPrimary}
                 />
               </TouchableOpacity>
             )}
@@ -846,7 +846,7 @@ export const ReadonlyRoutineModal = ({
                     >
                       <Text
                         style={{
-                          color: colors.primary,
+                          color: colors.textPrimary,
                           fontSize: moderateScale(16),
                           fontWeight: "bold",
                           marginBottom: verticalScale(5),
@@ -1115,10 +1115,10 @@ export const RoutineEditorModal = ({ editor, isSaving, handleDelete }: any) => {
             <Feather
               name="plus"
               size={scale(16)}
-              color={colors.primary}
+              color={colors.textPrimary}
               style={{ marginRight: scale(5) }}
             />
-            <Text style={{ color: colors.primary, fontWeight: "bold" }}>
+            <Text style={{ color: colors.textPrimary, fontWeight: "bold" }}>
               {t("routines.addSet")}
             </Text>
           </TouchableOpacity>
@@ -1222,10 +1222,10 @@ export const RoutineEditorModal = ({ editor, isSaving, handleDelete }: any) => {
                           alignItems: "center",
                           justifyContent: "center",
                           paddingVertical: verticalScale(12),
-                          backgroundColor: "rgba(234, 88, 12, 0.1)",
+                          backgroundColor: "transparent",
                           borderRadius: scale(8),
                           borderWidth: 1,
-                          borderColor: colors.primary,
+                          borderColor: colors.border,
                           borderStyle: "dashed",
                           marginBottom: verticalScale(20),
                           marginTop: verticalScale(10),
@@ -1235,12 +1235,12 @@ export const RoutineEditorModal = ({ editor, isSaving, handleDelete }: any) => {
                         <Feather
                           name="plus"
                           size={scale(20)}
-                          color={colors.primary}
+                          color={colors.textPrimary}
                           style={{ marginRight: scale(8) }}
                         />
                         <Text
                           style={{
-                            color: colors.primary,
+                            color: colors.textPrimary,
                             fontWeight: "bold",
                             fontSize: moderateScale(16),
                           }}

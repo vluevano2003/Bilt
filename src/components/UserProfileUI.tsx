@@ -244,7 +244,7 @@ export const SegmentedTabs = ({
       <Feather
         name="grid"
         size={scale(22)}
-        color={activeTab === "routines" ? colors.primary : colors.textSecondary}
+        color={activeTab === "routines" ? colors.textPrimary : colors.textSecondary}
       />
     </TouchableOpacity>
     <TouchableOpacity
@@ -257,7 +257,7 @@ export const SegmentedTabs = ({
       <Feather
         name="layers"
         size={scale(22)}
-        color={activeTab === "packs" ? colors.primary : colors.textSecondary}
+        color={activeTab === "packs" ? colors.textPrimary : colors.textSecondary}
       />
     </TouchableOpacity>
     <TouchableOpacity
@@ -270,7 +270,7 @@ export const SegmentedTabs = ({
       <AntDesign
         name="calendar"
         size={scale(22)}
-        color={activeTab === "history" ? colors.primary : colors.textSecondary}
+        color={activeTab === "history" ? colors.textPrimary : colors.textSecondary}
       />
     </TouchableOpacity>
     <TouchableOpacity
@@ -283,7 +283,7 @@ export const SegmentedTabs = ({
       <Feather
         name="award"
         size={scale(22)}
-        color={activeTab === "achievements" ? colors.primary : colors.textSecondary}
+        color={activeTab === "achievements" ? colors.textPrimary : colors.textSecondary}
       />
     </TouchableOpacity>
   </View>
