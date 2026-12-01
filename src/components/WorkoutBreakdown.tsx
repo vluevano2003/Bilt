@@ -1,7 +1,8 @@
 import { Feather } from "@expo/vector-icons";
-import React from "react";
-import { StyleSheet, Text, View } from "react-native";
+import React, { useEffect, useState } from "react";
+import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useTranslation } from "react-i18next";
+import { supabase } from "../config/supabase";
 import { useTheme } from "../context/ThemeContext";
 import { moderateScale, scale, verticalScale } from "../utils/Responsive";
 
@@ -9,6 +10,36 @@ import { moderateScale, scale, verticalScale } from "../utils/Responsive";
  * Bloques visuales compartidos por los detalles de entrenamiento (historial) y de rutina:
  * mosaicos de estadísticas, tarjetas de ejercicio y tabla de series.
  */
+
+// Catálogo actual id -> grupo muscular, pedido una vez por sesión. Las rutinas viejas guardan
+// grupos que ya no existen (p. ej. "arms", que se dividió en biceps/triceps).
+let muscleCatalog: Promise<Record<string, string>> | null = null;
+const loadMuscleCatalog = () =>
+  (muscleCatalog ??= Promise.resolve(supabase.from("exercises").select("key, muscle_group")).then(({ data }) =>
+    Object.fromEntries((data || []).map((e: any) => [e.key, e.muscle_group])),
+  ).catch(() => {
+    muscleCatalog = null; // sin red: reintentar la próxima vez
+    return {};
+  }));
+
+const useMuscleCatalog = () => {
+  const [map, setMap] = useState<Record<string, string>>({});
+  useEffect(() => {
+    let alive = true;
+    loadMuscleCatalog().then((m) => alive && setMap(m));
+    return () => { alive = false; };
+  }, []);
+  return map;
+};
+
+/** Nombre traducido del grupo muscular actual de un ejercicio (nada si no tiene traducción). */
+export const MuscleLabel = ({ id, fallback, style }: { id?: string; fallback?: string; style?: any }) => {
+  const { t, i18n } = useTranslation();
+  const catalog = useMuscleCatalog();
+  const muscle = (id && catalog[id]) || fallback;
+  if (!muscle || !i18n.exists(`muscles.${muscle}`)) return null;
+  return <Text style={style}>{t(`muscles.${muscle}`)}</Text>;
+};
 
 /** Asa de arrastre de las hojas inferiores (estilo Spotify). */
 export const SheetHandle = () => {
@@ -49,9 +80,18 @@ const formatLoad = (set: any, t: any) => {
  * Lista de ejercicios en tarjetas. En "history" muestra la tabla de series;
  * en "routine" solo el número de series.
  */
-export const ExerciseBreakdownList = ({ exercises, mode }: { exercises: any[]; mode: "history" | "routine" }) => {
-  const { t } = useTranslation();
+export const ExerciseBreakdownList = ({
+  exercises,
+  mode,
+  onPressExercise,
+}: {
+  exercises: any[];
+  mode: "history" | "routine";
+  onPressExercise?: (details: any) => void;
+}) => {
+  const { t, i18n } = useTranslation();
   const { colors } = useTheme();
+  const muscleById = useMuscleCatalog();
 
   return (
     <View>
@@ -63,21 +103,26 @@ export const ExerciseBreakdownList = ({ exercises, mode }: { exercises: any[]; m
       {exercises?.map((exercise: any, index: number) => {
         const details = exercise.exerciseDetails;
         const name = details?.id ? t(`exercises.${details.id}`) : t("routines.exercise");
-        const isCardio = details?.muscleGroup === "cardio";
+        const muscle = (details?.id && muscleById[details.id]) || details?.muscleGroup;
+        const isCardio = muscle === "cardio";
         const sets = exercise.sets || [];
 
         return (
-          <View key={index} style={[s.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+          <TouchableOpacity
+            key={index}
+            disabled={!onPressExercise}
+            activeOpacity={0.7}
+            onPress={() => onPressExercise?.(details)}
+            style={[s.card, { backgroundColor: colors.surface, borderColor: colors.border }]}
+          >
             <View style={s.cardHeader}>
               <View style={[s.indexBadge, { backgroundColor: colors.surfaceAlt }]}>
                 <Text style={[s.indexText, { color: colors.textPrimary }]}>{index + 1}</Text>
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={[s.exerciseName, { color: colors.textPrimary }]}>{name}</Text>
-                {details?.muscleGroup && (
-                  <Text style={[s.muscle, { color: colors.textSecondary }]}>
-                    {t(`muscles.${details.muscleGroup}`)}
-                  </Text>
+                {muscle && i18n.exists(`muscles.${muscle}`) && (
+                  <Text style={[s.muscle, { color: colors.textSecondary }]}>{t(`muscles.${muscle}`)}</Text>
                 )}
               </View>
               {mode === "routine" && (
@@ -118,7 +163,7 @@ export const ExerciseBreakdownList = ({ exercises, mode }: { exercises: any[]; m
                 ))}
               </View>
             )}
-          </View>
+          </TouchableOpacity>
         );
       })}
     </View>

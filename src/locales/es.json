@@ -1102,9 +1102,15 @@
   },
   "gamification": {
     "streakTitle": "¡Racha Aumentada!",
-    "streakDays": "días en racha",
     "achievementUnlocked": "¡Nuevo Logro!",
     "streakInfoTitle": "Tu Racha",
-    "streakInfoDesc": "🔥 Racha Activa: Aumenta 1 punto por cada día distinto que entrenes. ¡Solo se pierde si pasas una semana entera sin ir al gimnasio!\n\n🏆 Logros Semanales: Los logros evalúan semanas consecutivas entrenando (lun-dom). ¡No los pierdas!"
+    "streakDays_one": "día en racha",
+    "streakDays_other": "días en racha",
+    "streakInfoActiveTitle": "Racha activa",
+    "streakInfoActiveDesc": "Suma 1 por cada día distinto que entrenes. Solo se pierde si pasa una semana completa sin entrenar.",
+    "streakInfoWeeklyTitle": "Logros semanales",
+    "streakInfoWeeklyDesc": "Cuentan las semanas seguidas en las que entrenas al menos una vez (lunes a domingo).",
+    "streakCta": "¡Sigue así!",
+    "achievementCta": "¡Increíble!"
   }
 }

@@ -1,17 +1,108 @@
-import { Feather, FontAwesome5 } from "@expo/vector-icons";
+import { Feather, Ionicons } from "@expo/vector-icons";
+import * as Haptics from "expo-haptics";
 import React, { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { Modal, StyleSheet, Text, View } from "react-native";
 import Animated, {
+  Easing,
+  FadeInDown,
+  SharedValue,
   useAnimatedStyle,
   useSharedValue,
-  withSpring,
-  withTiming
+  withDelay,
+  withRepeat,
+  withSequence,
+  withTiming,
 } from "react-native-reanimated";
 import { ACHIEVEMENTS_LIST } from "../../hooks/useAchievements";
 import { useTheme } from "../context/ThemeContext";
 import { moderateScale, scale, verticalScale } from "../utils/Responsive";
-import { ClayCard } from "./ClayCard";
+import { PrimaryButton } from "./PrimaryButton";
+
+const FLAME = "#F26419";
+const STAGE = moderateScale(170);
+const RAYS = 12;
+const SPARKS = 10;
+
+/** Chispa que sale disparada desde el centro y se desvanece. */
+const Spark = ({ index, color, progress }: { index: number; color: string; progress: SharedValue<number> }) => {
+  const angle = (index / SPARKS) * Math.PI * 2;
+  const style = useAnimatedStyle(() => {
+    const d = progress.value * STAGE * 0.55;
+    return {
+      opacity: 1 - progress.value,
+      transform: [{ translateX: Math.cos(angle) * d }, { translateY: Math.sin(angle) * d }, { scale: 1 - progress.value * 0.5 }],
+    };
+  });
+  return <Animated.View style={[styles.spark, { backgroundColor: color }, style]} />;
+};
+
+/**
+ * Escenario de celebración estilo Duolingo: rayos que giran, halo que late,
+ * chispas que estallan y el ícono que aparece con un "pop" controlado.
+ */
+const CelebrationStage = ({ color, children }: { color: string; children: React.ReactNode }) => {
+  const pop = useSharedValue(0);
+  const rays = useSharedValue(0);
+  const glow = useSharedValue(0);
+  const burst = useSharedValue(0);
+
+  useEffect(() => {
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    pop.value = withSequence(
+      withTiming(1.18, { duration: 260, easing: Easing.out(Easing.cubic) }),
+      withTiming(1, { duration: 180, easing: Easing.inOut(Easing.quad) }),
+    );
+    rays.value = withRepeat(withTiming(1, { duration: 14000, easing: Easing.linear }), -1);
+    glow.value = withDelay(250, withRepeat(withTiming(1, { duration: 1100, easing: Easing.inOut(Easing.sin) }), -1, true));
+    burst.value = withDelay(120, withTiming(1, { duration: 750, easing: Easing.out(Easing.quad) }));
+  }, []);
+
+  const popStyle = useAnimatedStyle(() => ({ transform: [{ scale: pop.value }], opacity: Math.min(1, pop.value * 2) }));
+  const raysStyle = useAnimatedStyle(() => ({
+    opacity: Math.min(1, pop.value) * 0.35,
+    transform: [{ rotate: `${rays.value * 360}deg` }],
+  }));
+  const glowStyle = useAnimatedStyle(() => ({
+    opacity: 0.18 + glow.value * 0.17,
+    transform: [{ scale: 0.85 + glow.value * 0.15 }],
+  }));
+
+  return (
+    <View style={styles.stage}>
+      <Animated.View style={[StyleSheet.absoluteFill, styles.center, raysStyle]}>
+        {Array.from({ length: RAYS }).map((_, i) => (
+          <View
+            key={i}
+            style={[styles.ray, { backgroundColor: color, transform: [{ rotate: `${(i * 360) / RAYS}deg` }, { translateY: -STAGE * 0.3 }] }]}
+          />
+        ))}
+      </Animated.View>
+      <Animated.View style={[styles.glow, { backgroundColor: color }, glowStyle]} />
+      {Array.from({ length: SPARKS }).map((_, i) => (
+        <Spark key={i} index={i} color={color} progress={burst} />
+      ))}
+      <Animated.View style={popStyle}>{children}</Animated.View>
+    </View>
+  );
+};
+
+/** Número que "sube": el anterior sale hacia arriba y entra el nuevo desde abajo. */
+const RollingNumber = ({ from, to, color }: { from: number; to: number; color: string }) => {
+  const p = useSharedValue(0);
+  const h = moderateScale(64);
+  useEffect(() => {
+    p.value = withDelay(450, withTiming(1, { duration: 420, easing: Easing.out(Easing.cubic) }));
+  }, []);
+  const outStyle = useAnimatedStyle(() => ({ opacity: 1 - p.value, transform: [{ translateY: -p.value * h }] }));
+  const inStyle = useAnimatedStyle(() => ({ opacity: p.value, transform: [{ translateY: (1 - p.value) * h }] }));
+  return (
+    <View style={{ height: h, overflow: "hidden", alignItems: "center" }}>
+      <Animated.Text style={[styles.bigNumber, { color, height: h }, outStyle]}>{from}</Animated.Text>
+      <Animated.Text style={[styles.bigNumber, { color, height: h, position: "absolute" }, inStyle]}>{to}</Animated.Text>
+    </View>
+  );
+};
 
 interface StreakModalProps {
   visible: boolean;
@@ -22,43 +113,29 @@ interface StreakModalProps {
 export const StreakModal = ({ visible, streak, onClose }: StreakModalProps) => {
   const { t } = useTranslation();
   const { colors } = useTheme();
-  const scaleAnim = useSharedValue(0.5);
-  const opacityAnim = useSharedValue(0);
-
-  useEffect(() => {
-    if (visible) {
-      opacityAnim.value = withTiming(1, { duration: 300 });
-      scaleAnim.value = withSpring(1, { damping: 12, stiffness: 100 });
-    } else {
-      opacityAnim.value = withTiming(0, { duration: 200 });
-      scaleAnim.value = withTiming(0.5, { duration: 200 });
-    }
-  }, [visible]);
-
-  const animatedStyle = useAnimatedStyle(() => {
-    return {
-      opacity: opacityAnim.value,
-      transform: [{ scale: scaleAnim.value }],
-    };
-  });
 
   if (!visible) return null;
 
   return (
     <Modal transparent visible={visible} animationType="fade" onRequestClose={onClose}>
       <View style={styles.overlay}>
-        <Animated.View style={animatedStyle}>
-          <ClayCard style={styles.modalContainer}>
-            <FontAwesome5 name="fire" size={moderateScale(60)} color="#f97316" style={styles.iconShadow} />
-            <Text style={[styles.title, { color: colors.textPrimary }]}>{t("gamification.streakTitle", { defaultValue: "¡Racha Aumentada!" })}</Text>
-            <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
-              {streak} {t("gamification.streakDays", { defaultValue: "entrenamientos en racha" })}
-            </Text>
-            <ClayCard style={styles.button} color="#f97316" onPress={onClose}>
-              <Text style={styles.buttonText}>{t("common.confirm", { defaultValue: "¡Genial!" })}</Text>
-            </ClayCard>
-          </ClayCard>
-        </Animated.View>
+        <View style={[styles.card, { backgroundColor: colors.surface }]}>
+          <CelebrationStage color={FLAME}>
+            <Ionicons name="flame" size={moderateScale(84)} color={FLAME} />
+          </CelebrationStage>
+
+          <RollingNumber from={Math.max(0, streak - 1)} to={streak} color={colors.textPrimary} />
+          <Animated.Text entering={FadeInDown.delay(550).duration(400)} style={[styles.caption, { color: colors.textSecondary }]}>
+            {t("gamification.streakDays", { count: streak })}
+          </Animated.Text>
+          <Animated.Text entering={FadeInDown.delay(700).duration(400)} style={[styles.title, { color: colors.textPrimary }]}>
+            {t("gamification.streakTitle")}
+          </Animated.Text>
+
+          <Animated.View entering={FadeInDown.delay(850).duration(400)} style={styles.buttonWrap}>
+            <PrimaryButton title={t("gamification.streakCta")} onPress={onClose} />
+          </Animated.View>
+        </View>
       </View>
     </Modal>
   );
@@ -73,26 +150,6 @@ interface AchievementModalProps {
 export const AchievementModal = ({ visible, achievementId, onClose }: AchievementModalProps) => {
   const { t } = useTranslation();
   const { colors } = useTheme();
-  const scaleAnim = useSharedValue(0.5);
-  const opacityAnim = useSharedValue(0);
-
-  useEffect(() => {
-    if (visible) {
-      opacityAnim.value = withTiming(1, { duration: 300 });
-      scaleAnim.value = withSpring(1, { damping: 10, stiffness: 80 });
-    } else {
-      opacityAnim.value = withTiming(0, { duration: 200 });
-      scaleAnim.value = withTiming(0.5, { duration: 200 });
-    }
-  }, [visible]);
-
-  const animatedStyle = useAnimatedStyle(() => {
-    return {
-      opacity: opacityAnim.value,
-      transform: [{ scale: scaleAnim.value }],
-    };
-  });
-
   const achievement = ACHIEVEMENTS_LIST.find((a) => a.id === achievementId);
 
   if (!visible || !achievement) return null;
@@ -100,89 +157,72 @@ export const AchievementModal = ({ visible, achievementId, onClose }: Achievemen
   return (
     <Modal transparent visible={visible} animationType="fade" onRequestClose={onClose}>
       <View style={styles.overlay}>
-        <Animated.View style={animatedStyle}>
-          <ClayCard style={[styles.modalContainer, { borderColor: achievement.color, borderWidth: 2 }]}>
-            <View style={[styles.iconCircle, { backgroundColor: achievement.color + '20' }]}>
-              <Feather name={achievement.icon as any} size={moderateScale(50)} color={achievement.color} />
+        {/* key: si se encadenan varios logros, la animación se reinicia con cada uno */}
+        <View key={achievement.id} style={[styles.card, { backgroundColor: colors.surface }]}>
+          <CelebrationStage color={achievement.color}>
+            <View style={[styles.badge, { backgroundColor: achievement.color + "26", borderColor: achievement.color }]}>
+              <Feather name={achievement.icon as any} size={moderateScale(46)} color={achievement.color} />
             </View>
-            <Text style={[styles.title, { color: colors.textPrimary }]}>{t("gamification.achievementUnlocked", { defaultValue: "¡Nuevo Logro!" })}</Text>
-            <Text style={[styles.achievementTitle, { color: achievement.color }]}>{t(achievement.titleKey)}</Text>
-            <Text style={[styles.subtitle, { color: colors.textSecondary }]}>{t(achievement.descKey)}</Text>
+          </CelebrationStage>
 
-            <ClayCard style={styles.button} color={achievement.color} onPress={onClose}>
-              <Text style={styles.buttonText}>{t("common.confirm", { defaultValue: "¡Increíble!" })}</Text>
-            </ClayCard>
-          </ClayCard>
-        </Animated.View>
+          <Animated.Text entering={FadeInDown.delay(350).duration(400)} style={[styles.overline, { color: colors.textSecondary }]}>
+            {t("gamification.achievementUnlocked")}
+          </Animated.Text>
+          <Animated.Text entering={FadeInDown.delay(480).duration(400)} style={[styles.title, { color: colors.textPrimary }]}>
+            {t(achievement.titleKey)}
+          </Animated.Text>
+          <Animated.Text entering={FadeInDown.delay(600).duration(400)} style={[styles.caption, { color: colors.textSecondary }]}>
+            {t(achievement.descKey)}
+          </Animated.Text>
+
+          <Animated.View entering={FadeInDown.delay(750).duration(400)} style={styles.buttonWrap}>
+            <PrimaryButton title={t("gamification.achievementCta")} onPress={onClose} style={{ backgroundColor: achievement.color }} />
+          </Animated.View>
+        </View>
       </View>
     </Modal>
   );
 };
+
+/** Explicación de cómo funcionan la racha y los logros, con íconos. */
 export const StreakInfoModal = ({ visible, onClose }: { visible: boolean; onClose: () => void }) => {
   const { t } = useTranslation();
-  const { colors, isDarkMode } = useTheme();
+  const { colors } = useTheme();
 
   if (!visible) return null;
 
-  const desc = t("gamification.streakInfoDesc");
+  const rules: { icon: React.ComponentProps<typeof Ionicons>["name"]; color: string; title: string; desc: string }[] = [
+    { icon: "flame", color: FLAME, title: t("gamification.streakInfoActiveTitle"), desc: t("gamification.streakInfoActiveDesc") },
+    { icon: "trophy", color: "#EAB308", title: t("gamification.streakInfoWeeklyTitle"), desc: t("gamification.streakInfoWeeklyDesc") },
+  ];
 
   return (
     <Modal transparent visible={visible} animationType="fade" onRequestClose={onClose}>
       <View style={styles.overlay}>
-        <ClayCard style={[styles.modalContainer, { paddingHorizontal: moderateScale(20), width: '90%' }]}>
-          <Text style={[styles.title, { color: colors.textPrimary, marginBottom: verticalScale(20), marginTop: verticalScale(5) }]}>
+        <View style={[styles.card, styles.infoCard, { backgroundColor: colors.surface }]}>
+          <View style={[styles.infoHero, { backgroundColor: FLAME + "1F" }]}>
+            <Ionicons name="flame" size={moderateScale(40)} color={FLAME} />
+          </View>
+          <Text style={[styles.title, { color: colors.textPrimary, marginBottom: verticalScale(18) }]}>
             {t("gamification.streakInfoTitle")}
           </Text>
 
-          <View style={{ width: '100%', marginBottom: verticalScale(15) }}>
-            {desc.split('\n\n').map((paragraph: string, index: number) => {
-              if (!paragraph.trim()) return null;
+          {rules.map((r) => (
+            <View key={r.title} style={[styles.rule, { backgroundColor: colors.surfaceAlt }]}>
+              <View style={[styles.ruleIcon, { backgroundColor: r.color + "26" }]}>
+                <Ionicons name={r.icon} size={moderateScale(20)} color={r.color} />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={[styles.ruleTitle, { color: colors.textPrimary }]}>{r.title}</Text>
+                <Text style={[styles.ruleDesc, { color: colors.textSecondary }]}>{r.desc}</Text>
+              </View>
+            </View>
+          ))}
 
-              let prefix = "";
-              let content = paragraph;
-              const colonIndex = paragraph.indexOf(":");
-
-              if (colonIndex !== -1 && colonIndex < 35) {
-                prefix = paragraph.substring(0, colonIndex + 1);
-                content = paragraph.substring(colonIndex + 1).trim();
-              }
-
-              return (
-                <View
-                  key={index}
-                  style={{
-                    backgroundColor: isDarkMode ? 'rgba(255, 255, 255, 0.05)' : 'rgba(0, 0, 0, 0.02)',
-                    padding: scale(15),
-                    borderRadius: scale(12),
-                    marginBottom: verticalScale(12),
-                    borderWidth: 1,
-                    borderColor: colors.border,
-                    width: '100%',
-                  }}
-                >
-                  <Text
-                    style={{
-                      color: colors.textSecondary,
-                      fontSize: moderateScale(13),
-                      lineHeight: moderateScale(20),
-                      textAlign: "justify",
-                    }}
-                  >
-                    {prefix ? (
-                      <Text style={{ fontWeight: "bold", color: colors.textPrimary, textTransform: 'uppercase' }}>
-                        {prefix}{" "}
-                      </Text>
-                    ) : null}
-                    {content}
-                  </Text>
-                </View>
-              );
-            })}
+          <View style={styles.buttonWrap}>
+            <PrimaryButton title={t("common.close")} onPress={onClose} />
           </View>
-          <ClayCard style={styles.button} color="#f97316" onPress={onClose}>
-            <Text style={styles.buttonText}>{t("common.close")}</Text>
-          </ClayCard>
-        </ClayCard>
+        </View>
       </View>
     </Modal>
   );
@@ -191,63 +231,98 @@ export const StreakInfoModal = ({ visible, onClose }: { visible: boolean; onClos
 const styles = StyleSheet.create({
   overlay: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.7)',
-    justifyContent: 'center',
-    alignItems: 'center',
+    backgroundColor: "rgba(0,0,0,0.75)",
+    justifyContent: "center",
+    alignItems: "center",
   },
-  modalContainer: {
-    width: '80%',
-    padding: moderateScale(20),
-    alignItems: 'center',
+  card: {
+    width: "86%",
+    borderRadius: scale(28),
+    paddingHorizontal: scale(22),
+    paddingTop: verticalScale(10),
+    paddingBottom: verticalScale(18),
+    alignItems: "center",
   },
-  iconShadow: {
-    textShadowColor: 'rgba(249, 115, 22, 0.5)',
-    textShadowOffset: { width: 0, height: 4 },
-    textShadowRadius: 10,
-    marginBottom: verticalScale(5),
-    paddingHorizontal: moderateScale(15),
-    lineHeight: moderateScale(90),
-    height: moderateScale(90),
-    textAlignVertical: 'center',
+  infoCard: { width: "90%", paddingTop: verticalScale(24) },
+  center: { alignItems: "center", justifyContent: "center" },
+  stage: { width: STAGE, height: STAGE, alignItems: "center", justifyContent: "center" },
+  ray: {
+    position: "absolute",
+    width: scale(6),
+    height: STAGE * 0.22,
+    borderRadius: scale(3),
   },
-  iconCircle: {
-    width: moderateScale(100),
-    height: moderateScale(100),
-    borderRadius: moderateScale(50),
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginBottom: verticalScale(15),
+  glow: {
+    position: "absolute",
+    width: STAGE * 0.62,
+    height: STAGE * 0.62,
+    borderRadius: STAGE * 0.31,
+  },
+  spark: {
+    position: "absolute",
+    width: scale(8),
+    height: scale(8),
+    borderRadius: scale(4),
+  },
+  badge: {
+    width: moderateScale(96),
+    height: moderateScale(96),
+    borderRadius: moderateScale(48),
+    borderWidth: 3,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  bigNumber: {
+    fontSize: moderateScale(52),
+    fontWeight: "900",
+    fontVariant: ["tabular-nums"],
+    lineHeight: moderateScale(64),
+    textAlign: "center",
+  },
+  overline: {
+    fontSize: moderateScale(12),
+    fontWeight: "800",
+    letterSpacing: 1.2,
+    textTransform: "uppercase",
+    marginBottom: verticalScale(6),
   },
   title: {
     fontSize: moderateScale(22),
-    fontWeight: '900',
-    color: '#FFF',
-    marginBottom: verticalScale(5),
-    textAlign: 'center',
+    fontWeight: "900",
+    textAlign: "center",
+    marginTop: verticalScale(4),
   },
-  achievementTitle: {
-    fontSize: moderateScale(18),
-    fontWeight: 'bold',
-    marginBottom: verticalScale(10),
-    textAlign: 'center',
-  },
-  subtitle: {
+  caption: {
     fontSize: moderateScale(14),
-    color: '#AAA',
-    textAlign: 'center',
-    marginBottom: verticalScale(20),
+    textAlign: "center",
+    marginTop: verticalScale(4),
+    lineHeight: moderateScale(20),
   },
-  button: {
-    backgroundColor: '#f97316',
-    paddingVertical: verticalScale(12),
-    paddingHorizontal: moderateScale(30),
-    borderRadius: moderateScale(25),
-    width: '100%',
-    alignItems: 'center',
+  buttonWrap: { width: "100%", marginTop: verticalScale(14) },
+  infoHero: {
+    width: moderateScale(72),
+    height: moderateScale(72),
+    borderRadius: moderateScale(36),
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: verticalScale(12),
   },
-  buttonText: {
-    color: '#FFF',
-    fontWeight: 'bold',
-    fontSize: moderateScale(16),
-  }
+  rule: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: scale(12),
+    width: "100%",
+    padding: scale(14),
+    borderRadius: scale(16),
+    marginBottom: verticalScale(10),
+  },
+  ruleIcon: {
+    width: scale(38),
+    height: scale(38),
+    borderRadius: scale(12),
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  ruleTitle: { fontSize: moderateScale(15), fontWeight: "800", marginBottom: verticalScale(2) },
+  ruleDesc: { fontSize: moderateScale(13), lineHeight: moderateScale(19) },
 });

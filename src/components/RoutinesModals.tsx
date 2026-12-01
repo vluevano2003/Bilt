@@ -32,6 +32,7 @@ import { CustomInput } from "./CustomInput";
 import { PrimaryButton } from "./PrimaryButton";
 import { SecondaryButton } from "./SecondaryButton";
 import { SetTypeSelectorModal } from "./SetTypeSelectorModal";
+import { ExerciseBreakdownList, MuscleLabel, SheetHandle } from "./WorkoutBreakdown";
 
 const cycleSetType = (currentType: string) => {
   switch (currentType) {
@@ -801,6 +802,7 @@ export const ReadonlyRoutineModal = ({
               },
             ]}
           >
+            <SheetHandle />
             <View
               style={[styles.modalHeader, { paddingHorizontal: scale(25) }]}
             >
@@ -827,52 +829,11 @@ export const ReadonlyRoutineModal = ({
                 ),
               }}
             >
-              <Text style={[styles.label, { marginBottom: verticalScale(10) }]}>
-                {t("routines.exercises")}:
-              </Text>
-              {routine.exercises?.map((exercise: any, index: number) => {
-                return (
-                  <View
-                    key={index}
-                    style={{
-                      marginBottom: verticalScale(15),
-                      paddingLeft: scale(10),
-                    }}
-                  >
-                    <TouchableOpacity
-                      onPress={() =>
-                        setDetailsExercise(exercise.exerciseDetails)
-                      }
-                    >
-                      <Text
-                        style={{
-                          color: colors.textPrimary,
-                          fontSize: moderateScale(16),
-                          fontWeight: "bold",
-                          marginBottom: verticalScale(5),
-                        }}
-                      >
-                        • {t(`exercises.${exercise.exerciseDetails?.id}`)}
-                      </Text>
-                    </TouchableOpacity>
-
-                    {exercise.sets && exercise.sets.length > 0 && (
-                      <Text
-                        style={{
-                          color: colors.textSecondary,
-                          marginLeft: scale(15),
-                          fontSize: moderateScale(14),
-                        }}
-                      >
-                        {t("routines.n_sets", {
-                          count: exercise.sets.length,
-                          defaultValue: `${exercise.sets.length} Series`,
-                        })}
-                      </Text>
-                    )}
-                  </View>
-                );
-              })}
+              <ExerciseBreakdownList
+                exercises={routine.exercises}
+                mode="routine"
+                onPressExercise={setDetailsExercise}
+              />
               {(!routine.exercises || routine.exercises.length === 0) && (
                 <Text style={{ color: colors.textSecondary }}>
                   {t("routines.noExercises")}
@@ -1002,15 +963,15 @@ export const RoutineEditorModal = ({ editor, isSaving, handleDelete }: any) => {
                   />
                 </Text>
               </TouchableOpacity>
-              <Text
+              <MuscleLabel
+                id={routineEx.exerciseDetails.id}
+                fallback={routineEx.exerciseDetails.muscleGroup}
                 style={{
                   color: colors.textSecondary,
                   fontSize: moderateScale(13),
                   marginTop: verticalScale(4),
                 }}
-              >
-                {t(`muscles.${routineEx.exerciseDetails.muscleGroup}`)}
-              </Text>
+              />
             </View>
             <View style={{ flexDirection: "row", alignItems: "center" }}>
               <TouchableOpacity

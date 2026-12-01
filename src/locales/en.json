@@ -1101,9 +1101,15 @@
   },
   "gamification": {
     "streakTitle": "Streak Increased!",
-    "streakDays": "days streak",
     "achievementUnlocked": "New Achievement!",
     "streakInfoTitle": "Your Streak",
-    "streakInfoDesc": "🔥 Active Streak: Increases by 1 for each different day you train. You only lose it if you go a full week without training!\n\n🏆 Weekly Achievements: Achievements track consecutive weeks of training (Mon-Sun). Don't lose them!"
+    "streakDays_one": "day streak",
+    "streakDays_other": "day streak",
+    "streakInfoActiveTitle": "Active streak",
+    "streakInfoActiveDesc": "Adds 1 for each different day you train. You only lose it after a full week without training.",
+    "streakInfoWeeklyTitle": "Weekly achievements",
+    "streakInfoWeeklyDesc": "Count the consecutive weeks in which you train at least once (Monday to Sunday).",
+    "streakCta": "Keep it up!",
+    "achievementCta": "Awesome!"
   }
 }
