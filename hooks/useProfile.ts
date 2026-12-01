@@ -48,6 +48,21 @@ export async function sendPushNotificationViaEdgeFunction(
  * @param profileUid
  * @returns
  */
+/**
+ * Misma regla que el trigger update_streak_and_achievements: la racha se pierde
+ * si pasó más de una semana de calendario (lunes a domingo) sin entrenar.
+ */
+export const isStreakExpired = (lastWorkoutDate: string | null, now = new Date()) => {
+  if (!lastWorkoutDate) return false;
+  const weekStart = (d: Date) => {
+    const x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    x.setDate(x.getDate() - ((x.getDay() + 6) % 7));
+    return x;
+  };
+  const weeks = Math.round((weekStart(now).getTime() - weekStart(new Date(lastWorkoutDate)).getTime()) / 604800000);
+  return weeks > 1;
+};
+
 export const useProfile = (profileUid?: string) => {
   const { t } = useTranslation();
   const { user } = useAuth();
@@ -106,7 +121,10 @@ export const useProfile = (profileUid?: string) => {
     try {
       const { data, error } = await supabase
         .from("users")
-        .select("*")
+        // Columnas explícitas: no descargar email ni push_token de otros usuarios.
+        .select(
+          "username, profile_picture_url, gender, measurement_system, height, weight, bio, locale, is_private, current_streak, current_weekly_streak, last_workout_date",
+        )
         .eq("id", targetUid)
         .single();
 
@@ -118,7 +136,7 @@ export const useProfile = (profileUid?: string) => {
 
       setUsername(data.username || "");
       setProfilePic(data.profile_picture_url || null);
-      setEmail(data.email || "");
+      setEmail(isOwnProfile ? user?.email || "" : "");
       setGender(data.gender || "");
       setMeasurementSystem(data.measurement_system || "metric");
       setHeight(data.height?.toString() || "");
@@ -129,18 +147,9 @@ export const useProfile = (profileUid?: string) => {
       let fetchedCurrentStreak = data.current_streak || 0;
       const fetchedLastWorkoutDate = data.last_workout_date || null;
 
-      if (fetchedLastWorkoutDate && fetchedCurrentStreak > 0) {
-        const lastDate = new Date(fetchedLastWorkoutDate);
-        const today = new Date();
-        const diffTime = today.getTime() - lastDate.getTime();
-        const diffDays = diffTime / (1000 * 60 * 60 * 24);
-        
-        if (diffDays > 7) {
-          fetchedCurrentStreak = 0;
-          if (isOwnProfile) {
-            supabase.from("users").update({ current_streak: 0 }).eq("id", targetUid).then();
-          }
-        }
+      // Solo para mostrar: el trigger del servidor reinicia la racha en el siguiente entrenamiento.
+      if (isStreakExpired(fetchedLastWorkoutDate)) {
+        fetchedCurrentStreak = 0;
       }
 
       setCurrentStreak(fetchedCurrentStreak);

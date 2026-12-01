@@ -46,3 +46,8 @@ google-services.json
 .agents/
 .claude/
 skills-lock.json
+
+# Auditoría local de Supabase (no subir)
+supabase-audit.*
+# SQL de seguridad de Supabase (repo público: no subir)
+supabase/
