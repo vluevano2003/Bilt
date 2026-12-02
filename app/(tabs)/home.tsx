@@ -1,4 +1,4 @@
-import { AntDesign, Feather, FontAwesome, FontAwesome5 } from "@expo/vector-icons";
+import { Feather, FontAwesome, FontAwesome5 } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import {
   Tabs,
@@ -10,7 +10,6 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import { useTranslation } from "react-i18next";
 import {
-  ActivityIndicator,
   Alert,
   BackHandler,
   FlatList,
@@ -57,6 +56,7 @@ import { useAuth } from "../../src/context/AuthContext";
 import { useTheme } from "../../src/context/ThemeContext";
 import { getHomeStyles } from "../../src/styles/Home.styles";
 import { getStyles as getRoutineStyles } from "../../src/styles/Routines.styles";
+import { HomeSkeleton } from "../../src/components/Skeleton";
 
 /**
  * Acciones del header para abrir feedback y notificaciones, mostrando un badge si hay nuevas notificaciones
@@ -438,7 +438,7 @@ export default function HomeScreen() {
     }, [t]),
   );
 
-  const { isPrivate, username, currentStreak, refetchData: refetchProfile } = useProfile();
+  const { username, currentStreak, refetchData: refetchProfile } = useProfile();
 
   const {
     loading: notificationsLoading,
@@ -446,6 +446,7 @@ export default function HomeScreen() {
     history,
     handleRequest,
     refetch: refetchNotifications,
+    markAllRead,
   } = useNotifications();
 
   const { userHistory, isLoadingActivity, refetchActivity } = useUserActivity(user?.id);
@@ -485,10 +486,12 @@ export default function HomeScreen() {
   useEffect(() => {
     if (!isInitialized) return;
 
-    const currentHistoryId = history.length > 0 ? history[0].id : null;
+    // id + fecha: un like agrupado actualiza la misma notificación, así también cuenta como nueva.
+    const currentHistoryId = history.length > 0 ? `${history[0].id}:${history[0].createdAt}` : null;
     const currentRequestsCount = requests.length;
 
     if (notificationsVisible) {
+      markAllRead();
       lastHistoryId.current = currentHistoryId;
       lastRequestsCount.current = currentRequestsCount;
       setHasNewNotifications(false);
@@ -627,11 +630,7 @@ export default function HomeScreen() {
   }, [userHistory]);
 
   if (isLoading || isLoadingPacks || isLoadingActivity) {
-    return (
-      <View style={homeStyles.centeredContainer}>
-        <ActivityIndicator size="large" color={colors.textSecondary} />
-      </View>
-    );
+    return <HomeSkeleton />;
   }
 
   /**
@@ -818,10 +817,12 @@ export default function HomeScreen() {
                 <TouchableOpacity
                   activeOpacity={0.7}
                   onPress={() => {
-                    routineItem.originalCreatorId
-                      ? (setSelectedReadonlyRoutine(routineItem),
-                        setDetailsModalVisible(true))
-                      : editor.openRoutineModal(routineItem);
+                    if (routineItem.originalCreatorId) {
+                      setSelectedReadonlyRoutine(routineItem);
+                      setDetailsModalVisible(true);
+                    } else {
+                      editor.openRoutineModal(routineItem);
+                    }
                   }}
                 >
                   <View style={routineStyles.cardHeader}>

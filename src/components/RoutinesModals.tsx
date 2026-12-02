@@ -19,30 +19,18 @@ import DraggableFlatList, {
   RenderItemParams,
   ScaleDecorator,
 } from "react-native-draggable-flatlist";
-import { Swipeable, TouchableOpacity as GHTouchableOpacity } from "react-native-gesture-handler";
+import { GestureHandlerRootView, Swipeable, TouchableOpacity as GHTouchableOpacity } from "react-native-gesture-handler";
 import { ClayCard } from "./ClayCard";
-import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTheme } from "../context/ThemeContext";
 import { getStyles } from "../styles/Routines.styles";
 import { moderateScale, scale, verticalScale } from "../utils/Responsive";
 import { CustomInput } from "./CustomInput";
 import { PrimaryButton } from "./PrimaryButton";
-import { SecondaryButton } from "./SecondaryButton";
 import { SetTypeSelectorModal } from "./SetTypeSelectorModal";
 import { ExerciseBreakdownList, MuscleLabel } from "./WorkoutBreakdown";
 import { ExerciseDetailsModal } from "./ExerciseDetailsModal";
 
-const cycleSetType = (currentType: string) => {
-  switch (currentType) {
-    case "normal": return "warmup";
-    case "warmup": return "dropset";
-    case "dropset": return "topset";
-    case "topset": return "backoff";
-    case "backoff": return "normal";
-    default: return "normal";
-  }
-};
 
 const getSetTypeLabel = (type: string, index: number, sets?: any[]) => {
   if (type && type !== "normal") {

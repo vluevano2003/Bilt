@@ -120,7 +120,20 @@
     "user": "Usuario",
     "congratulations": "¡Felicidades!",
     "advertisement": "Publicidad",
-    "earnedAchievement": "Obtuvo un nuevo logro"
+    "earnedAchievement": "Obtuvo un nuevo logro",
+    "comments": "Comentarios",
+    "writeComment": "Escribe un comentario…",
+    "noComments": "Sé el primero en comentar",
+    "commentError": "No se pudo enviar el comentario. Inténtalo de nuevo.",
+    "notif": {
+      "likeOne": "le dio like a {{item}}",
+      "likeMany": "y {{count}} más le dieron like a {{item}}",
+      "comment": "comentó: “{{text}}”",
+      "yourWorkout": "tu entrenamiento",
+      "yourRoutine": "tu rutina",
+      "yourAchievement": "tu logro",
+      "unavailable": "Esta publicación ya no está disponible."
+    }
   },
   "profile": {
     "title": "Mi Perfil",
@@ -403,7 +416,10 @@
     "longWorkoutTitle": "¿Olvidaste cerrar tu entrenamiento?",
     "longWorkoutMsg": "Este entrenamiento lleva {{hours}} horas abierto. Si lo dejaste abierto por error, puedes descartarlo.",
     "longWorkoutSave": "Guardar de todos modos",
-    "longWorkoutDiscard": "Descartar"
+    "longWorkoutDiscard": "Descartar",
+    "prTitle": "¡Nuevo récord personal!",
+    "prWeight": "Peso máximo: {{value}}",
+    "prVolume": "Mejor serie: {{value}}"
   },
   "historyModal": {
     "title": "Historial de Entrenamiento",

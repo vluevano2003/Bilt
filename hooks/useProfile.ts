@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Alert } from "react-native";
 import { supabase } from "../src/config/supabase";
 import { useAuth } from "../src/context/AuthContext";
+import { isStreakExpired } from "../src/utils/workoutCalculations";
 
 const debugLog = (...args: any[]) => {
   if (__DEV__) console.log(...args);
@@ -48,21 +49,6 @@ export async function sendPushNotificationViaEdgeFunction(
  * @param profileUid
  * @returns
  */
-/**
- * Misma regla que el trigger update_streak_and_achievements: la racha se pierde
- * si pasó más de una semana de calendario (lunes a domingo) sin entrenar.
- */
-export const isStreakExpired = (lastWorkoutDate: string | null, now = new Date()) => {
-  if (!lastWorkoutDate) return false;
-  const weekStart = (d: Date) => {
-    const x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
-    x.setDate(x.getDate() - ((x.getDay() + 6) % 7));
-    return x;
-  };
-  const weeks = Math.round((weekStart(now).getTime() - weekStart(new Date(lastWorkoutDate)).getTime()) / 604800000);
-  return weeks > 1;
-};
-
 export const useProfile = (profileUid?: string) => {
   const { t } = useTranslation();
   const { user } = useAuth();
@@ -156,7 +142,7 @@ export const useProfile = (profileUid?: string) => {
       setCurrentWeeklyStreak(data.current_weekly_streak || 0);
       setLastWorkoutDate(fetchedLastWorkoutDate);
       setIsLoading(false);
-    } catch (err) {
+    } catch {
       setHasBlockedMe(true);
       setIsLoading(false);
     }
@@ -471,7 +457,7 @@ export const useProfile = (profileUid?: string) => {
           setFollowersCount((prev) => prev + pendingRequests.length);
         }
       }
-    } catch (error) {
+    } catch {
       setIsPrivate(!value);
     }
   };
@@ -549,7 +535,7 @@ export const useProfile = (profileUid?: string) => {
 
         await sendPushNotificationViaEdgeFunction(targetUid, title, body);
       }
-    } catch (error) {
+    } catch {
       Alert.alert(t("alerts.error"), t("errors.unexpected"));
     }
   };
@@ -569,7 +555,7 @@ export const useProfile = (profileUid?: string) => {
 
       setTheyFollowMe(false);
       setFollowingCount((prev) => Math.max(0, prev - 1));
-    } catch (error) {
+    } catch {
       Alert.alert(t("alerts.error"), t("errors.unexpected"));
     }
   };
@@ -709,7 +695,7 @@ export const useProfile = (profileUid?: string) => {
 
         setHasPendingRequestFromThem(false);
       }
-    } catch (e) {
+    } catch {
       setPendingRequestsCount((prev) => prev + 1);
       Alert.alert(t("alerts.error"), t("errors.unexpected"));
     }
@@ -803,7 +789,7 @@ export const useProfile = (profileUid?: string) => {
         setFollowStatus("none");
         setTheyFollowMe(false);
       }
-    } catch (error) {
+    } catch {
       Alert.alert(t("alerts.error"), t("errors.unexpected"));
     }
   };
@@ -822,7 +808,7 @@ export const useProfile = (profileUid?: string) => {
         reason: reasonText || "Sin motivo especificado",
       });
       Alert.alert(t("profile.reportedTitle"), t("profile.reportedMsg"));
-    } catch (error) {
+    } catch {
       Alert.alert(t("alerts.error"), t("errors.unexpected"));
     }
   };
@@ -866,7 +852,7 @@ export const useProfile = (profileUid?: string) => {
     try {
       await supabase.rpc("delete_user_account");
       return true;
-    } catch (error) {
+    } catch {
       Alert.alert(t("alerts.error"), t("errors.unexpected"));
       return false;
     }

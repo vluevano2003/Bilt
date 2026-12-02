@@ -14,7 +14,6 @@ import {
 import { scale, verticalScale } from "../utils/Responsive";
 import { CustomInput } from "./CustomInput";
 import { PrimaryButton } from "./PrimaryButton";
-import { SecondaryButton } from "./SecondaryButton";
 import { ClayCard } from "./ClayCard";
 
 /**

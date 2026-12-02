@@ -29,6 +29,9 @@ const SOUNDS = {
   achievement: require("../../assets/sounds/achievement.mp3"),
 };
 
+/** Reproduce un sonido de celebración (racha, logro o récord). */
+export const playCelebrationSound = (kind: keyof typeof SOUNDS) => playOnce(SOUNDS[kind]);
+
 /** Reproduce un sonido una vez y libera el reproductor al terminar. */
 const playOnce = async (source: number) => {
   try {

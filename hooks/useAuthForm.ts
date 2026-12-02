@@ -339,7 +339,7 @@ export const useAuthForm = () => {
 
       setIsLoading(true);
       try {
-        const { data, error } = await supabase
+        const { data } = await supabase
           .from("users")
           .select("id")
           .eq("username", username.trim())

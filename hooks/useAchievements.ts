@@ -8,7 +8,6 @@ export interface Achievement {
   earned_at: string;
 }
 
-import { useTranslation } from "react-i18next";
 
 export const ACHIEVEMENTS_LIST = [
   { id: "workouts_1", titleKey: "achievements.workouts_1.title", descKey: "achievements.workouts_1.desc", color: "#38bdf8", icon: "play" },

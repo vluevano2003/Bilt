@@ -33,6 +33,7 @@ import { WorkoutSummaryModal } from "../src/components/WorkoutSummaryModal";
 import { RestProgressBar } from "../src/components/RestProgressBar";
 import { useTheme } from "../src/context/ThemeContext";
 import { getStyles } from "../src/styles/ActiveWorkout.styles";
+import { PersonalRecord, PersonalRecordToast } from "../src/components/PersonalRecordToast";
 
 /**
  * Vista principal del entrenamiento activo. Muestra la lista de ejercicios, estadísticas en tiempo real, y maneja toda la lógica de interacción durante el entrenamiento
@@ -96,6 +97,7 @@ export default function ActiveWorkoutScreen() {
     updateExerciseRestTime,
     getPreviousSet,
     getExerciseHistoryDetails,
+    checkPersonalRecord,
     isSavingHistory,
     addExercisesToActiveRoutine,
     removeExerciseFromActiveRoutine,
@@ -109,6 +111,14 @@ export default function ActiveWorkoutScreen() {
   // Copia de los números del resumen al cerrarlo: los datos se borran de inmediato
   // y la pantalla baja mostrando solo el resumen, sin parpadear a ceros ni al estado vacío.
   const [closingSummary, setClosingSummary] = useState<any>(null);
+  const [personalRecord, setPersonalRecord] = useState<PersonalRecord | null>(null);
+
+  // Al marcar una serie: primero se revisa si es récord personal, luego se completa como siempre.
+  const handleToggleCompletion = (exId: string, setId: string, defaultRest: number) => {
+    const pr = checkPersonalRecord(exId, setId);
+    if (pr) setPersonalRecord(pr);
+    toggleSetCompletion(exId, setId, defaultRest);
+  };
   const [unitModalExId, setUnitModalExId] = useState<string | null>(null);
   const [detailsExercise, setDetailsExercise] = useState<ExerciseType | null>(
     null,
@@ -287,7 +297,7 @@ export default function ActiveWorkoutScreen() {
           getPrevSet={getPreviousSet}
           onSetChange={handleSetChange}
           onOpenSetTypeModal={(exId: string, setId: string, currentType: string) => setSetTypeModalData({ exId, setId, currentType })}
-          onToggleCompletion={toggleSetCompletion}
+          onToggleCompletion={handleToggleCompletion}
           onAddSet={addSetToExercise}
         />
       );
@@ -302,6 +312,7 @@ export default function ActiveWorkoutScreen() {
       getPreviousSet,
       handleSetChange,
       toggleSetCompletion,
+      checkPersonalRecord,
       addSetToExercise,
       colors,
       styles,
@@ -706,6 +717,7 @@ export default function ActiveWorkoutScreen() {
         onConfirm={confirmSelectedExercises}
       />
     </SafeAreaView>
+    <PersonalRecordToast record={personalRecord} onHide={() => setPersonalRecord(null)} />
     {summary}
     </View>
   );

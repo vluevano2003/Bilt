@@ -7,11 +7,8 @@ import { useAuth } from "../src/context/AuthContext";
 import { useProfile } from "./useProfile";
 import { useRoutines } from "./useRoutines";
 import { useUserActivity } from "./useUserActivity";
-import { buildExerciseHistory, isValidSet, LONG_WORKOUT_SECONDS } from "../src/utils/workoutCalculations";
+import { buildExerciseHistory, detectPersonalRecord, isValidSet, LONG_WORKOUT_SECONDS } from "../src/utils/workoutCalculations";
 
-const debugError = (...args: any[]) => {
-  if (__DEV__) console.error(...args);
-};
 
 /**
  * Hook para manejar la lógica de la pantalla de workout activo, incluyendo:
@@ -36,28 +33,9 @@ export const useActiveWorkoutScreen = () => {
     activeRoutine,
     originalRoutine,
     elapsedSeconds,
-    isPaused,
-    restTimeRemaining,
-    isResting,
-    isLoaded,
-    isStarting,
-    startWorkout,
-    resumeWorkout,
-    pauseWorkout,
     cancelWorkout,
     finishWorkout,
-    handleSetChange,
-    changeExerciseUnit,
-    addSetToExercise,
-    removeSetFromExercise,
-    toggleSetCompletion,
-    stopRestTimer,
-    adjustRestTime,
-    reorderActiveExercises,
     setIsPaused,
-    updateExerciseRestTime,
-    addExercisesToActiveRoutine,
-    removeExerciseFromActiveRoutine,
   } = activeWorkoutCtx;
 
   /**
@@ -279,7 +257,7 @@ export const useActiveWorkoutScreen = () => {
     setIsSavingHistory(true);
     try {
       await finishWorkout(measurementSystem, userWeightString);
-    } catch (error) {
+    } catch {
       setShowSummary(false);
     } finally {
       setIsSavingHistory(false);
@@ -394,7 +372,7 @@ export const useActiveWorkoutScreen = () => {
 
                         await Promise.race([savePromise, timeoutPromise]);
                         calculateAndShowSummary();
-                      } catch (e) {
+                      } catch {
                         Alert.alert(
                           t("profile.alerts.error"),
                           t("errors.networkFailed"),
@@ -444,9 +422,38 @@ export const useActiveWorkoutScreen = () => {
     );
   };
 
+  /**
+   * Antes de marcar una serie como completada: si supera el récord personal del ejercicio,
+   * devuelve el texto para el aviso de récord.
+   */
+  const checkPersonalRecord = (exId: string, setId: string) => {
+    const ex = activeRoutine?.exercises.find((e) => e.id === exId);
+    const set: any = ex?.sets.find((s) => s.id === setId);
+    if (!ex || !set || set.completed) return null;
+
+    const kind = detectPersonalRecord(
+      set,
+      getExerciseHistoryDetails(ex.exerciseDetails.id),
+      ex.sets.filter((s) => s.id !== setId),
+      measurementSystem,
+      userWeightString,
+    );
+    if (!kind) return null;
+
+    const unit = set.weightUnit === "lbs" ? "lb" : set.weightUnit === "bodyweight" ? "BW" : "kg";
+    const weight = set.weightUnit === "bodyweight" ? (Number(set.weight) > 0 ? `BW +${set.weight}` : "BW") : `${set.weight} ${unit}`;
+    return {
+      exerciseName: t(`exercises.${ex.exerciseDetails.id}`),
+      detail: kind === "weight"
+        ? t("activeWorkout.prWeight", { value: weight })
+        : t("activeWorkout.prVolume", { value: `${weight} × ${set.reps}` }),
+    };
+  };
+
   return {
     t,
     router,
+    checkPersonalRecord,
     showSummary,
     stats,
     muscleDistribution,

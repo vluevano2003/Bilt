@@ -3,7 +3,6 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import React, { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
-  ActivityIndicator,
   Alert,
   BackHandler,
   KeyboardAvoidingView,
@@ -45,6 +44,7 @@ import {
   formatDuration,
 } from "../src/utils/workoutCalculations";
 import { appLocale } from "../src/config/i18n";
+import { ListSkeleton, ProfileSkeleton } from "../src/components/Skeleton";
 
 /**
  * Pantalla de perfil de usuario. Muestra la información del usuario, sus rutinas, historial y packs semanales.
@@ -120,7 +120,7 @@ export default function UserProfileScreen() {
     setRefreshing(true);
     try {
       await new Promise((resolve) => setTimeout(resolve, 1500));
-    } catch (error) {
+    } catch {
     } finally {
       setRefreshing(false);
     }
@@ -214,11 +214,7 @@ export default function UserProfileScreen() {
 
   // Muestra un indicador de carga mientras se obtiene la información del perfil.
   if (profile.isLoading) {
-    return (
-      <View style={[styles.container, { justifyContent: "center" }]}>
-        <ActivityIndicator size="large" color={colors.textSecondary} />
-      </View>
-    );
+    return <ProfileSkeleton />;
   }
 
   const isProfileNotFound = !profile.isLoading && !profile.username;
@@ -339,7 +335,7 @@ export default function UserProfileScreen() {
 
                   <View style={{ paddingHorizontal: scale(20) }}>
                     {isLoadingActivity ? (
-                      <ActivityIndicator size="small" color={colors.textSecondary} />
+                      <ListSkeleton count={2} />
                     ) : activeTab === "routines" ? (
                       displayedUserRoutines.length > 0 ? (
                         displayedUserRoutines.map((routine: any) => (
@@ -417,7 +413,7 @@ export default function UserProfileScreen() {
                       )
                     ) : activeTab === "achievements" ? (
                       achievementsLoading ? (
-                        <ActivityIndicator size="small" color={colors.textSecondary} />
+                        <ListSkeleton count={2} />
                       ) : (
                         <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' }}>
                           {ACHIEVEMENTS_LIST.map((ach) => {

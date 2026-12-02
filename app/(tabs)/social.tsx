@@ -1,8 +1,8 @@
-import { AntDesign, Feather, FontAwesome5 } from "@expo/vector-icons";
+import { AntDesign, Feather, FontAwesome5, Ionicons } from "@expo/vector-icons";
 import NetInfo from "@react-native-community/netinfo";
 import { useRouter } from "expo-router";
-import React, { useCallback, useEffect, useState } from "react";
-import Animated, { FadeInDown } from "react-native-reanimated";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import Animated, { FadeInDown, useAnimatedStyle, useSharedValue, withDelay, withSequence, withTiming } from "react-native-reanimated";
 import { useTranslation } from "react-i18next";
 import {
   ActivityIndicator,
@@ -10,6 +10,7 @@ import {
   FlatList,
   Image,
   RefreshControl,
+  StyleSheet,
   Text,
   TextInput,
   TouchableOpacity,
@@ -25,7 +26,7 @@ import { moderateScale, verticalScale, scale } from "../../src/utils/Responsive"
 
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useSocialFeed } from "../../hooks/useSocialFeed";
-import { useAchievements, ACHIEVEMENTS_LIST } from "../../hooks/useAchievements";
+import { ACHIEVEMENTS_LIST } from "../../hooks/useAchievements";
 import { useRoutines } from "../../hooks/useRoutines";
 import { supabase } from "../../src/config/supabase";
 import { useAuth } from "../../src/context/AuthContext";
@@ -35,6 +36,12 @@ import { getStyles } from "../../src/styles/SocialScreen.styles";
 import { ItemDetailsModal } from "../../src/components/ProfileModals";
 import { ClayCard } from "../../src/components/ClayCard";
 import { appLocale } from "../../src/config/i18n";
+import { FeedSkeleton } from "../../src/components/Skeleton";
+import { CommentsSheet } from "../../src/components/CommentsSheet";
+import { useFeedEngagement } from "../../hooks/useFeedEngagement";
+
+const LIKE_RED = "#FF3040";
+const DOUBLE_TAP_MS = 280;
 
 const debugLog = (...args: any[]) => {
   if (__DEV__) console.log(...args);
@@ -116,12 +123,41 @@ const UserSearchCard = React.memo(({ item, colors, styles, onPress, onRemove }: 
  * Componente memoizado para mostrar cada actividad en el feed, ya sea una rutina creada o un entrenamiento completado, con detalles como duración, volumen o número de ejercicios, y un anuncio cada 5 publicaciones.
  */
 const FeedActivityCard = React.memo(
-  ({ item, showAd, colors, styles, t, onPressUser, onPressItem }: any) => {
+  ({ item, showAd, colors, styles, t, onPressUser, onPressItem, engagement, onToggleLike, onOpenComments }: any) => {
     const isWorkout = item.type === "history";
+    const lastTap = useRef(0);
+    const pendingOpen = useRef<ReturnType<typeof setTimeout> | null>(null);
+    const heart = useSharedValue(0);
+    const heartStyle = useAnimatedStyle(() => ({
+      opacity: heart.value,
+      transform: [{ scale: 0.5 + heart.value * 0.7 }],
+    }));
+
+    useEffect(() => () => { if (pendingOpen.current) clearTimeout(pendingOpen.current); }, []);
+
+    // Un toque abre la publicación; doble toque da like (estilo Instagram).
+    const handlePress = () => {
+      const now = Date.now();
+      if (now - lastTap.current < DOUBLE_TAP_MS) {
+        if (pendingOpen.current) clearTimeout(pendingOpen.current);
+        lastTap.current = 0;
+        onToggleLike(item, true);
+        heart.value = withSequence(
+          withTiming(1, { duration: 180 }),
+          withDelay(380, withTiming(0, { duration: 220 })),
+        );
+        return;
+      }
+      lastTap.current = now;
+      pendingOpen.current = setTimeout(() => onPressItem && onPressItem(item), DOUBLE_TAP_MS);
+    };
 
     return (
       <>
-        <ClayCard style={styles.feedCard} activeOpacity={0.8} onPress={() => onPressItem && onPressItem(item)}>
+        <ClayCard style={styles.feedCard} activeOpacity={0.8} onPress={handlePress}>
+          <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { alignItems: "center", justifyContent: "center", zIndex: 5 }, heartStyle]}>
+            <Ionicons name="heart" size={moderateScale(90)} color={LIKE_RED} />
+          </Animated.View>
           <View style={styles.feedHeader}>
             <TouchableOpacity onPress={() => onPressUser(item.userId)}>
               {item.userAvatar ? (
@@ -188,6 +224,33 @@ const FeedActivityCard = React.memo(
               )}
             </View>
           </View>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: scale(18), marginTop: verticalScale(12) }}>
+            <TouchableOpacity
+              onPress={() => onToggleLike(item)}
+              style={{ flexDirection: "row", alignItems: "center", gap: scale(6) }}
+              accessibilityRole="button"
+              accessibilityState={{ selected: engagement.liked }}
+            >
+              <Ionicons
+                name={engagement.liked ? "heart" : "heart-outline"}
+                size={moderateScale(22)}
+                color={engagement.liked ? LIKE_RED : colors.textSecondary}
+              />
+              {engagement.likes > 0 && (
+                <Text style={{ color: colors.textPrimary, fontWeight: "700", fontSize: moderateScale(13) }}>{engagement.likes}</Text>
+              )}
+            </TouchableOpacity>
+            <TouchableOpacity
+              onPress={() => onOpenComments(item)}
+              style={{ flexDirection: "row", alignItems: "center", gap: scale(6) }}
+              accessibilityRole="button"
+            >
+              <Ionicons name="chatbubble-outline" size={moderateScale(20)} color={colors.textSecondary} />
+              {engagement.comments > 0 && (
+                <Text style={{ color: colors.textPrimary, fontWeight: "700", fontSize: moderateScale(13) }}>{engagement.comments}</Text>
+              )}
+            </TouchableOpacity>
+          </View>
         </ClayCard>
 
         {showAd && (
@@ -208,6 +271,8 @@ const FeedActivityCard = React.memo(
     );
   },
 );
+FeedActivityCard.displayName = "FeedActivityCard";
+UserSearchCard.displayName = "UserSearchCard";
 
 /**
  * Pantalla principal de la pestaña Social, que incluye el feed de actividades y el buscador de usuarios.
@@ -228,6 +293,8 @@ export default function SocialScreen() {
   const { feed, loadingFeed, refreshing, onRefresh } = useSocialFeed();
   const [page, setPage] = useState(1);
   const displayedFeed = feed.slice(0, page * ITEMS_PER_PAGE);
+  const engagement = useFeedEngagement(displayedFeed);
+  const [commentsItem, setCommentsItem] = useState<any>(null);
 
   const { measurementSystem, weight } = useProfile();
   const [detailsModalVisible, setDetailsModalVisible] = useState(false);
@@ -291,7 +358,7 @@ export default function SocialScreen() {
       try {
         await deleteRoutine(savedRoutine.id);
         Alert.alert(t("profile.alerts.success"), t("routines.successRemoved"));
-      } catch (error) {
+      } catch {
         Alert.alert(t("profile.alerts.error"), t("errors.unexpected"));
       }
     } else {
@@ -308,7 +375,7 @@ export default function SocialScreen() {
         ]);
         if (error) throw error;
         Alert.alert(t("profile.alerts.success"), t("routines.successSaved"));
-      } catch (error) {
+      } catch {
         Alert.alert(t("profile.alerts.error"), t("errors.unexpected"));
       }
     }
@@ -534,11 +601,7 @@ export default function SocialScreen() {
         ) : (
           <View style={styles.flexContainer}>
             {loadingFeed && feed.length === 0 ? (
-              <ActivityIndicator
-                size="large"
-                color={colors.textSecondary}
-                style={styles.feedLoader}
-              />
+              <FeedSkeleton />
             ) : feed.length > 0 ? (
               <FlatList
                 data={displayedFeed}
@@ -553,6 +616,9 @@ export default function SocialScreen() {
                       t={t}
                       onPressUser={handleUserPress}
                       onPressItem={handlePressItem}
+                      engagement={engagement.get(item.id)}
+                      onToggleLike={engagement.toggleLike}
+                      onOpenComments={setCommentsItem}
                     />
                   </Animated.View>
                 )}
@@ -594,6 +660,11 @@ export default function SocialScreen() {
         )}
       </View>
 
+      <CommentsSheet
+        item={commentsItem}
+        onClose={() => setCommentsItem(null)}
+        onCountChange={engagement.setCommentCount}
+      />
       <ItemDetailsModal
         visible={detailsModalVisible}
         type={selectedItem?.type}

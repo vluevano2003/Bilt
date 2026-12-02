@@ -18,6 +18,7 @@ const resources = {
  */
 const deviceLanguage = getLocales()[0]?.languageCode ?? "es";
 
+// eslint-disable-next-line import/no-named-as-default-member -- forma documentada de inicializar i18next
 i18n.use(initReactI18next).init({
   resources,
   lng: deviceLanguage,

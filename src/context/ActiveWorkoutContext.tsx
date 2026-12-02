@@ -133,7 +133,6 @@ export const ActiveWorkoutProvider = ({
   const [restTimeRemaining, setRestTimeRemaining] = useState<number | null>(
     null,
   );
-  const [isTransitioning, setIsTransitioning] = useState(false);
   const [streakModalVisible, setStreakModalVisible] = useState(false);
   const [newStreakCount, setNewStreakCount] = useState(0);
   const [unlockedAchievements, setUnlockedAchievements] = useState<string[]>([]);
@@ -222,11 +221,6 @@ export const ActiveWorkoutProvider = ({
    * @param seconds
    * @returns
    */
-  const formatRestTimeStr = (seconds: number) => {
-    const m = Math.floor(seconds / 60);
-    const s = seconds % 60;
-    return `${m}:${s < 10 ? "0" : ""}${s}`;
-  };
 
   /**
    * Muestra o actualiza la notificación persistente del entrenamiento activo. Esta función se llama al iniciar un entrenamiento, al actualizar el tiempo transcurrido, y al volver a primer plano. Debido a las limitaciones de React Native en segundo plano, esta notificación no podrá actualizar dinámicamente el tiempo restante del descanso o el tiempo total transcurrido hasta que la app vuelva a primer plano, lo que es una limitación conocida de cómo funcionan las apps en segundo plano en React Native.
@@ -340,10 +334,10 @@ export const ActiveWorkoutProvider = ({
   const cancelBeepNotification = async () => {
     try {
       await notifee.cancelTriggerNotification(BEEP_NOTIFICATION_ID);
-    } catch (_) { }
+    } catch { }
     try {
       await notifee.cancelNotification(BEEP_NOTIFICATION_ID);
-    } catch (_) { }
+    } catch { }
   };
 
   /**
@@ -732,7 +726,7 @@ export const ActiveWorkoutProvider = ({
             ],
           );
         }
-      } catch (error) { }
+      } catch { }
 
       const workoutToStart = JSON.parse(JSON.stringify(routine));
       workoutToStart.exercises.forEach((ex: any) => {

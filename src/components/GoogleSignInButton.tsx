@@ -54,7 +54,7 @@ export const GoogleSignInButton = ({
 
       try {
         await GoogleSignin.signOut();
-      } catch (e) {}
+      } catch {}
 
       const response: any = await GoogleSignin.signIn();
       const idToken = response?.data?.idToken || response?.idToken;

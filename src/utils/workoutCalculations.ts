@@ -27,6 +27,9 @@ export const getConvertedWeight = (
   return w;
 };
 
+/** Peso corporal de una serie: el guardado ese día (bwUserWeight) o, si no existe, el actual del perfil. */
+const setUserWeight = (set: any, fallback: number | string) => set?.bwUserWeight || fallback;
+
 export const calculateTotalVolume = (
   userHistory: any[],
   measurementSystem: string,
@@ -41,7 +44,7 @@ export const calculateTotalVolume = (
             set.weight,
             set.weightUnit,
             measurementSystem,
-            userWeight,
+            setUserWeight(set, userWeight),
           );
           total += w * (Number(set.reps) || 0);
         }
@@ -72,7 +75,7 @@ export const calculateSessionVolume = (
           set.weight,
           set.weightUnit,
           system,
-          userWeight,
+          setUserWeight(set, userWeight),
         );
         totalVolume += w * (set.reps || 0);
       }
@@ -81,11 +84,6 @@ export const calculateSessionVolume = (
   return Math.round(totalVolume);
 };
 
-/**
- * Convierte la duración dada en segundos a minutos, redondeando hacia arriba
- * @param seconds
- * @returns
- */
 /** Una serie cuenta solo si se marcó como completada y tiene repeticiones (o minutos en cardio). */
 export const isValidSet = (set: { completed?: boolean; reps?: number | string }) =>
   !!set.completed && Number(set.reps) > 0;
@@ -93,6 +91,11 @@ export const isValidSet = (set: { completed?: boolean; reps?: number | string })
 /** Más de esto abierto casi siempre es un entrenamiento olvidado. */
 export const LONG_WORKOUT_SECONDS = 5 * 60 * 60;
 
+/**
+ * Convierte la duración dada en segundos a minutos, redondeando hacia arriba
+ * @param seconds
+ * @returns
+ */
 export const formatDuration = (seconds: number) => {
   if (!seconds) return 0;
   return Math.ceil(seconds / 60);
@@ -211,6 +214,8 @@ export const buildExerciseHistory = (
     maxWeight,
     maxWeightUnit: maxWeightUnit || (measurementSystem === "metric" ? "kg" : "lbs"),
     maxWeightSet,
+    maxWeightConverted,
+    maxVolumeConverted,
     maxVolume,
     maxVolumeUnit: maxVolumeUnit || (measurementSystem === "metric" ? "kg" : "lbs"),
     maxVolumeSets,
@@ -218,4 +223,52 @@ export const buildExerciseHistory = (
     maxPlates,
     chartData: sessions.slice(0, 15).reverse().filter(s => s.maxWeight > 0).map(s => ({ date: s.date, weight: s.maxWeight })),
   };
+};
+
+/**
+ * Misma regla que el trigger update_streak_and_achievements: la racha se pierde
+ * si pasó más de una semana de calendario (lunes a domingo) sin entrenar.
+ */
+export const isStreakExpired = (lastWorkoutDate: string | null, now = new Date()) => {
+  if (!lastWorkoutDate) return false;
+  const weekStart = (d: Date) => {
+    const x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    x.setDate(x.getDate() - ((x.getDay() + 6) % 7));
+    return x;
+  };
+  const weeks = Math.round((weekStart(now).getTime() - weekStart(new Date(lastWorkoutDate)).getTime()) / 604800000);
+  return weeks > 1;
+};
+
+/**
+ * ¿La serie que se acaba de completar es récord personal? Compara contra el historial y contra las
+ * series ya completadas en este entrenamiento (en el sistema de medida del usuario).
+ * Solo kg/lbs/peso corporal; la primera vez que se hace un ejercicio no cuenta como récord.
+ */
+export const detectPersonalRecord = (
+  set: { weight?: number | string; reps?: number | string; weightUnit?: string },
+  history: { maxWeightConverted?: number; maxVolumeConverted?: number } | null,
+  sessionSets: { weight?: number | string; reps?: number | string; weightUnit?: string; completed?: boolean }[],
+  measurementSystem: string,
+  userWeight: number | string = 0,
+): "weight" | "volume" | null => {
+  if (!history || !set.weightUnit || !["kg", "lbs", "bodyweight"].includes(set.weightUnit)) return null;
+  const reps = Number(set.reps) || 0;
+  if (reps <= 0) return null;
+
+  const conv = (s: { weight?: number | string; weightUnit?: string }) =>
+    getConvertedWeight(s.weight ?? 0, s.weightUnit || "kg", measurementSystem, userWeight);
+
+  let bestWeight = history.maxWeightConverted || 0;
+  let bestVolume = history.maxVolumeConverted || 0;
+  for (const s of sessionSets) {
+    if (!s.completed || !["kg", "lbs", "bodyweight"].includes(s.weightUnit || "")) continue;
+    bestWeight = Math.max(bestWeight, conv(s));
+    bestVolume = Math.max(bestVolume, conv(s) * (Number(s.reps) || 0));
+  }
+
+  const w = conv(set);
+  if (w > bestWeight + 0.001) return "weight";
+  if (w * reps > bestVolume + 0.001) return "volume";
+  return null;
 };

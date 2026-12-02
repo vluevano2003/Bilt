@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  push:
+    branches: [main, dev-victor]
+  pull_request:
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Node 24: el ejecutor de pruebas nativo entiende TypeScript sin dependencias extra.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - name: Tipos
+        run: npm run typecheck
+
+      - name: Lint (falla solo con errores)
+        run: npx eslint app src hooks
+
+      - name: Pruebas
+        run: npm test

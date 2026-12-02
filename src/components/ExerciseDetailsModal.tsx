@@ -202,25 +202,9 @@ const ExerciseDetailsBody = ({ visible, onClose, exercise }: { visible: boolean;
                   >
                     {t("activeWorkout.musclesWorked")}
                   </Text>
-                  <View style={{ flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: scale(10) }}>
-                    <View
-                      style={{
-                        backgroundColor: colors.surfaceAlt,
-                        paddingHorizontal: scale(12),
-                        paddingVertical: verticalScale(6),
-                        borderRadius: scale(20),
-                        borderWidth: 1,
-                        borderColor: colors.border,
-                      }}
-                    >
-                      <Text style={{ color: colors.textSecondary, fontWeight: "bold", fontSize: moderateScale(12) }}>
-                        {t("routines.synergists")}
-                      </Text>
-                    </View>
-                    <Text style={{ color: colors.textSecondary, fontSize: moderateScale(14), flexShrink: 1 }}>
-                      {submuscles}
-                    </Text>
-                  </View>
+                  <Text style={{ color: colors.textSecondary, fontSize: moderateScale(14), lineHeight: moderateScale(21) }}>
+                    {submuscles}
+                  </Text>
                 </View>
 
                 <View>

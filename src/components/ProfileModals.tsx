@@ -15,7 +15,6 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { SocialUser } from "../../hooks/useProfile";
 import { ClayCard } from "./ClayCard";
-import { useAuth } from "../context/AuthContext";
 import { ExerciseBreakdownList, StatTiles } from "./WorkoutBreakdown";
 import { ExerciseDetailsModal } from "./RoutinesModals";
 import { useTheme } from "../context/ThemeContext";
@@ -42,7 +41,6 @@ export const SocialListModal = ({
   const router = useRouter();
   const { colors } = useTheme();
   const styles = getStyles(colors);
-  const { user } = useAuth();
   const insets = useSafeAreaInsets();
 
   /**
@@ -305,6 +303,7 @@ export const ItemDetailsModal = ({
   userWeight,
   onToggleSave,
   onClose,
+  canSave = true,
 }: any) => {
   const { t, i18n } = useTranslation();
   const { colors } = useTheme();
@@ -405,7 +404,7 @@ export const ItemDetailsModal = ({
 
             <ExerciseBreakdownList exercises={item.exercises} mode={type === "routine" ? "routine" : "history"} onPressExercise={setDetailsExercise} />
 
-            {type === "routine" && (
+            {type === "routine" && canSave && (
               <TouchableOpacity
                 style={[
                   styles.actionButton,

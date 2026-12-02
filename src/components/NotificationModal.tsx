@@ -1,9 +1,10 @@
-import { AntDesign } from "@expo/vector-icons";
+import { AntDesign, Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
-import React from "react";
+import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   ActivityIndicator,
+  Alert,
   Image,
   Modal,
   ScrollView,
@@ -14,8 +15,11 @@ import {
 } from "react-native";
 import { NotificationItem } from "../../hooks/useNotifications";
 import { SocialUser } from "../../hooks/useProfile";
+import { supabase } from "../config/supabase";
 import { useAuth } from "../context/AuthContext";
 import { useTheme } from "../context/ThemeContext";
+import { CommentsSheet } from "./CommentsSheet";
+import { ItemDetailsModal } from "./ProfileModals";
 import { moderateScale, scale, verticalScale } from "../utils/Responsive";
 
 interface Props {
@@ -45,6 +49,60 @@ export function NotificationModal({
   const { colors } = useTheme();
   const styles = getStyles(colors);
   const { user } = useAuth();
+  const [opened, setOpened] = useState<{ type: "history" | "routine"; item: any } | null>(null);
+  const [commentsItem, setCommentsItem] = useState<{ id: string; userId: string } | null>(null);
+
+  const itemNoun = (key?: string) =>
+    key?.startsWith("hist_")
+      ? t("social.notif.yourWorkout")
+      : key?.startsWith("rout_")
+        ? t("social.notif.yourRoutine")
+        : t("social.notif.yourAchievement");
+
+  /** Texto de la notificación después del @usuario. */
+  const notificationText = (item: NotificationItem) => {
+    if (item.type === "new_follower") return t("social.startedFollowing");
+    if (item.type === "request_accepted") return t("social.acceptedRequest");
+    if (item.type === "comment") return t("social.notif.comment", { text: item.preview || "" });
+    const others = (item.groupCount || 1) - 1;
+    return others > 0
+      ? t("social.notif.likeMany", { count: others, item: itemNoun(item.itemKey) })
+      : t("social.notif.likeOne", { item: itemNoun(item.itemKey) });
+  };
+
+  /**
+   * Abre la publicación de un like o comentario: el detalle del entrenamiento/rutina, o los
+   * comentarios (para comentarios y para logros, que no tienen pantalla de detalle).
+   */
+  const openPublication = async (item: NotificationItem) => {
+    const key = item.itemKey;
+    if (!key || !user) return;
+    const [prefix, id] = [key.slice(0, 5), key.slice(5)];
+    if (item.type === "comment" || prefix === "ach_") {
+      setCommentsItem({ id: key, userId: user.id });
+      return;
+    }
+    const table = prefix === "hist_" ? "history" : "routines";
+    const { data } = await supabase.from(table).select("*").eq("id", id).maybeSingle();
+    if (!data) {
+      Alert.alert(t("social.notificationsTitle"), t("social.notif.unavailable"));
+      return;
+    }
+    setOpened(
+      prefix === "hist_"
+        ? {
+            type: "history",
+            item: {
+              id: data.id,
+              routineName: data.routine_name,
+              completedAt: data.completed_at,
+              durationSeconds: data.duration_seconds,
+              exercises: data.exercises,
+            },
+          }
+        : { type: "routine", item: { id: data.id, name: data.name, exercises: data.exercises } },
+    );
+  };
 
   /**
    * Navega al perfil del usuario que generó la notificación, si no es el propio usuario.
@@ -203,10 +261,8 @@ export function NotificationModal({
                     {t("social.activity")}
                   </Text>
                   {historyList.map((item) => {
-                    const actionText =
-                      item.type === "new_follower"
-                        ? t("social.startedFollowing")
-                        : t("social.acceptedRequest");
+                    const actionText = notificationText(item);
+                    const isFeed = item.type === "like" || item.type === "comment";
 
                     return (
                       <View
@@ -220,10 +276,10 @@ export function NotificationModal({
                             flex: 1,
                             paddingRight: scale(10),
                           }}
-                          onPress={() => handleNavigate(item.actor.id)}
+                          onPress={() => (isFeed ? openPublication(item) : handleNavigate(item.actor.id))}
                         >
                           {renderAvatar(item.actor.profilePictureUrl)}
-                          <Text style={styles.historyText} numberOfLines={2}>
+                          <Text style={styles.historyText} numberOfLines={isFeed ? 3 : 2}>
                             <Text style={styles.historyUsername}>
                               @{item.actor.username}
                             </Text>{" "}
@@ -232,6 +288,13 @@ export function NotificationModal({
                               {getTimeAgo(item.createdAt)}
                             </Text>
                           </Text>
+                          {isFeed && (
+                            <Ionicons
+                              name={item.type === "like" ? "heart" : "chatbubble"}
+                              size={scale(18)}
+                              color={item.type === "like" ? "#FF3040" : colors.textSecondary}
+                            />
+                          )}
                         </TouchableOpacity>
                       </View>
                     );
@@ -242,6 +305,15 @@ export function NotificationModal({
           )}
         </View>
       </View>
+      <ItemDetailsModal
+        visible={!!opened}
+        type={opened?.type}
+        item={opened?.item}
+        canSave={false}
+        system="metric"
+        onClose={() => setOpened(null)}
+      />
+      <CommentsSheet item={commentsItem} onClose={() => setCommentsItem(null)} onCountChange={() => {}} />
     </Modal>
   );
 }

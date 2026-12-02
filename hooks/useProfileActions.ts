@@ -91,7 +91,7 @@ export const useProfileActions = (
         await deleteRoutine(savedId);
         Alert.alert(t("profile.alerts.success"), t("routines.successRemoved"));
         if (onComplete) onComplete();
-      } catch (error) {
+      } catch {
         Alert.alert(t("profile.alerts.error"), t("errors.unexpected"));
       }
     } else {
@@ -113,7 +113,7 @@ export const useProfileActions = (
 
         Alert.alert(t("profile.alerts.success"), t("routines.successSaved"));
         if (onComplete) onComplete();
-      } catch (error) {
+      } catch {
         Alert.alert(t("profile.alerts.error"), t("errors.unexpected"));
       }
     }
@@ -150,7 +150,7 @@ export const useProfileActions = (
           t("weeklyPacks.successRemoved"),
         );
         if (onComplete) onComplete();
-      } catch (error) {
+      } catch {
         Alert.alert(t("alerts.error"), t("errors.unexpected"));
       } finally {
         setIsSavingFullPack(false);
@@ -199,7 +199,7 @@ export const useProfileActions = (
 
         Alert.alert(t("profile.alerts.success"), t("weeklyPacks.successSaved"));
         if (onComplete) onComplete();
-      } catch (error) {
+      } catch {
         Alert.alert(t("alerts.error"), t("errors.unexpected"));
       } finally {
         setIsSavingFullPack(false);

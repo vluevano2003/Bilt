@@ -37,6 +37,7 @@ import {
   formatDuration,
 } from "../../src/utils/workoutCalculations";
 import { appLocale } from "../../src/config/i18n";
+import { ListSkeleton, ProfileSkeleton } from "../../src/components/Skeleton";
 
 const debugLog = (...args: any[]) => {
   if (__DEV__) console.log(...args);
@@ -181,7 +182,7 @@ const WorkoutHistoryList = ({
   openDetails,
 }: any) => {
   if (isLoadingActivity) {
-    return <ActivityIndicator size="small" color={colors.textSecondary} />;
+    return <ListSkeleton count={2} />;
   }
 
   if (userHistory.length === 0) {
@@ -261,7 +262,7 @@ const WorkoutHistoryList = ({
 
 const AchievementsList = ({ achievements, loading, colors, styles, t, totalWorkouts, currentWeeklyStreak }: any) => {
   if (loading) {
-    return <ActivityIndicator size="small" color={colors.textSecondary} />;
+    return <ListSkeleton count={2} />;
   }
 
   return (
@@ -484,11 +485,7 @@ export default function ProfileScreen() {
   };
 
   if (isLoading) {
-    return (
-      <View style={[styles.container, { justifyContent: "center" }]}>
-        <ActivityIndicator size="large" color={colors.textSecondary} />
-      </View>
-    );
+    return <ProfileSkeleton />;
   }
 
   return (

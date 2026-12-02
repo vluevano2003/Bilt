@@ -119,7 +119,20 @@
     "user": "User",
     "congratulations": "Congratulations!",
     "advertisement": "Advertisement",
-    "earnedAchievement": "Earned a new achievement"
+    "earnedAchievement": "Earned a new achievement",
+    "comments": "Comments",
+    "writeComment": "Write a comment…",
+    "noComments": "Be the first to comment",
+    "commentError": "Couldn't post the comment. Please try again.",
+    "notif": {
+      "likeOne": "liked {{item}}",
+      "likeMany": "and {{count}} others liked {{item}}",
+      "comment": "commented: “{{text}}”",
+      "yourWorkout": "your workout",
+      "yourRoutine": "your routine",
+      "yourAchievement": "your achievement",
+      "unavailable": "This post is no longer available."
+    }
   },
   "profile": {
     "title": "My Profile",
@@ -402,7 +415,10 @@
     "longWorkoutTitle": "Did you forget to close your workout?",
     "longWorkoutMsg": "This workout has been open for {{hours}} hours. If you left it open by mistake, you can discard it.",
     "longWorkoutSave": "Save anyway",
-    "longWorkoutDiscard": "Discard"
+    "longWorkoutDiscard": "Discard",
+    "prTitle": "New personal record!",
+    "prWeight": "Max weight: {{value}}",
+    "prVolume": "Best set: {{value}}"
   },
   "historyModal": {
     "title": "Workout History",

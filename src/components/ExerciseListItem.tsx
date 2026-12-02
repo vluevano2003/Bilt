@@ -6,16 +6,6 @@ import { TouchableOpacity as GHTouchableOpacity, Swipeable } from "react-native-
 import { moderateScale, scale, verticalScale } from "../utils/Responsive";
 import { useTheme } from "../context/ThemeContext";
 
-const cycleSetType = (currentType: string) => {
-  switch (currentType) {
-    case "normal": return "warmup";
-    case "warmup": return "dropset";
-    case "dropset": return "topset";
-    case "topset": return "backoff";
-    case "backoff": return "normal";
-    default: return "normal";
-  }
-};
 
 const getSetTypeLabel = (type: string, index: number, sets?: any[]) => {
   if (type && type !== "normal") {
@@ -429,3 +419,4 @@ export const ExerciseListItem = React.memo(
     );
   },
 );
+ExerciseListItem.displayName = "ExerciseListItem";
