@@ -16,7 +16,8 @@
     "ignore": "Ignore",
     "config": "Configure",
     "confirm_awesome": "Incredible!",
-    "close": "Close"
+    "close": "Close",
+    "ok": "OK"
   },
   "tabs": {
     "workout": "Workout",
@@ -132,7 +133,8 @@
       "yourRoutine": "your routine",
       "yourAchievement": "your achievement",
       "unavailable": "This post is no longer available."
-    }
+    },
+    "deleteComment": "Delete comment"
   },
   "profile": {
     "title": "My Profile",
@@ -219,7 +221,8 @@
     "deleteAccountError": "Could not delete account. Please try again.",
     "achievements": "Achievements",
     "error": "Error",
-    "saveError": "Couldn't save the change. Please try again."
+    "saveError": "Couldn't save the change. Please try again.",
+    "appVersion": "Bilt Tracker version {{version}}"
   },
   "alerts": {
     "missingData": "Missing data",
@@ -272,7 +275,9 @@
     "userCreation": "Could not create user account.",
     "googleSignInProgress": "Sign-in is already in progress.",
     "playServicesMissing": "Google Play Services is not available on this device.",
-    "timeout": "The server took too long to respond. Please check your connection and try again."
+    "timeout": "The server took too long to respond. Please check your connection and try again.",
+    "emailNotConfirmed": "Confirm your email before signing in. Check your inbox.",
+    "googleSignIn": "Couldn't sign in with Google. Please try again."
   },
   "routines": {
     "title": "Your Routines",
@@ -416,9 +421,10 @@
     "longWorkoutMsg": "This workout has been open for {{hours}} hours. If you left it open by mistake, you can discard it.",
     "longWorkoutSave": "Save anyway",
     "longWorkoutDiscard": "Discard",
-    "prTitle": "New personal record!",
     "prWeight": "Max weight: {{value}}",
-    "prVolume": "Best set: {{value}}"
+    "prVolume": "Best set: {{value}}",
+    "prShort": "Personal record",
+    "minutesShort": "Min"
   },
   "historyModal": {
     "title": "Workout History",
@@ -591,7 +597,7 @@
     "workoutInProgress": "Workout in progress",
     "goToWorkout": "Go to Active Workout",
     "defaultName": "Athlete",
-    "streak": "Racha"
+    "streak": "Streak"
   },
   "weeklyPacks": {
     "tabPacks": "Packs",

@@ -310,6 +310,7 @@ export function NotificationModal({
         type={opened?.type}
         item={opened?.item}
         canSave={false}
+        ownerId={user?.id}
         system="metric"
         onClose={() => setOpened(null)}
       />

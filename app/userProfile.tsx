@@ -726,6 +726,7 @@ export default function UserProfileScreen() {
         visible={detailsModalVisible}
         type={detailsType}
         item={selectedItem}
+        ownerId={profileId}
         isSaved={!!actions.getSavedRoutineId(selectedItem?.id)}
         system={profile.measurementSystem}
         userWeight={profile.weight}

@@ -403,16 +403,23 @@ export default function ProfileScreen() {
    * Función para cerrar sesión del usuario. Llama a la función de signOut de Supabase y maneja cualquier error que pueda ocurrir durante el proceso. Se llama al seleccionar "Cerrar sesión" en el modal de configuraciones.
    */
   const handleLogout = async () => {
-    try {
-      setSettingsVisible(false);
-      setIsLoggingOut(true);
-      if (user?.id) {
-        await supabase.from("users").update({ push_token: null }).eq("id", user.id);
-      }
-      await supabase.auth.signOut();
-    } catch (error) {
-      debugLog("Error logging out:", error);
-      setIsLoggingOut(false);
+    setSettingsVisible(false);
+    setIsLoggingOut(true);
+    // Con mala conexión la red puede no responder nunca: cada paso espera como máximo 3 s.
+    const withTimeout = (p: PromiseLike<any>) =>
+      Promise.race([Promise.resolve(p), new Promise((resolve) => setTimeout(() => resolve({ error: "timeout" }), 3000))]).catch(
+        (error) => ({ error }),
+      );
+
+    if (user?.id) {
+      await withTimeout(supabase.from("users").update({ push_token: null }).eq("id", user.id));
+    }
+    const result: any = await withTimeout(supabase.auth.signOut());
+    if (result?.error) {
+      // Sin servidor: cerrar la sesión solo en este teléfono (no necesita red).
+      debugLog("Cierre de sesión sin servidor:", result.error);
+      const { error } = await supabase.auth.signOut({ scope: "local" });
+      if (error) setIsLoggingOut(false);
     }
   };
 

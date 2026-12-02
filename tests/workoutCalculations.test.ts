@@ -12,6 +12,7 @@ import {
   isStreakExpired,
   isValidSet,
 } from "../src/utils/workoutCalculations.ts";
+import { authErrorKey } from "../src/utils/authErrors.ts";
 
 const close = (a: number, b: number, eps = 0.01) => assert.ok(Math.abs(a - b) < eps, `${a} ≈ ${b}`);
 
@@ -154,5 +155,21 @@ describe("volumen con peso corporal guardado", () => {
   it("sin peso guardado usa el del perfil, como antes", () => {
     const s = { exercises: [{ sets: [{ completed: true, weight: 0, weightUnit: "bodyweight", reps: 20 }] }] };
     assert.equal(calculateSessionVolume(s, "metric", 70), 1400);
+  });
+});
+
+describe("authErrorKey (errores de Supabase traducidos)", () => {
+  it("mapea por código y por mensaje conocido", () => {
+    assert.equal(authErrorKey({ code: "invalid_credentials" }), "alerts.invalidCredentials");
+    assert.equal(authErrorKey({ message: "Invalid login credentials" }), "alerts.invalidCredentials");
+    assert.equal(authErrorKey({ message: "User already registered" }), "alerts.userAlreadyRegistered");
+    assert.equal(authErrorKey({ code: "email_not_confirmed" }), "errors.emailNotConfirmed");
+    assert.equal(authErrorKey({ code: "otp_expired" }), "alerts.invalidOtpCode");
+    assert.equal(authErrorKey({ status: 429, message: "x" }), "errors.tooManyRequests");
+    assert.equal(authErrorKey({ name: "AuthRetryableFetchError" }), "errors.networkFailed");
+  });
+  it("cualquier otro error muestra el mensaje genérico, nunca el texto en inglés", () => {
+    assert.equal(authErrorKey({ message: "duplicate key value violates unique constraint" }), "errors.unexpected");
+    assert.equal(authErrorKey(null), "errors.unexpected");
   });
 });

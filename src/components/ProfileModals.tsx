@@ -24,6 +24,7 @@ import {
   calculateSessionVolume,
   formatDuration,
 } from "../utils/workoutCalculations";
+import { PostEngagement } from "./PostEngagement";
 
 /**
  * Modal para mostrar la lista de seguidores o seguidos de un usuario
@@ -304,6 +305,7 @@ export const ItemDetailsModal = ({
   onToggleSave,
   onClose,
   canSave = true,
+  ownerId,
 }: any) => {
   const { t, i18n } = useTranslation();
   const { colors } = useTheme();
@@ -384,6 +386,9 @@ export const ItemDetailsModal = ({
               ),
             }}
           >
+            {ownerId && item?.id && (
+              <PostEngagement itemKey={`${type === "history" ? "hist_" : "rout_"}${item.id}`} ownerId={ownerId} />
+            )}
             {type === "history" && (
               <StatTiles
               stats={[

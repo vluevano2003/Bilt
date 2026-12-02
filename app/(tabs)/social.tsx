@@ -669,6 +669,7 @@ export default function SocialScreen() {
         visible={detailsModalVisible}
         type={selectedItem?.type}
         item={selectedItem?.fullData}
+        ownerId={selectedItem?.userId}
         isSaved={selectedItem?.type === "routine" ? !!myRoutines.find(r => r.originalRoutineId === selectedItem.fullData.id) : false}
         system={measurementSystem || "metric"}
         userWeight={weight || 0}

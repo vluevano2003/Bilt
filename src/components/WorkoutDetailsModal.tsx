@@ -9,6 +9,8 @@ import {
   calculateSessionVolume,
   formatDuration,
 } from "../utils/workoutCalculations";
+import { PostEngagement } from "./PostEngagement";
+import { useAuth } from "../context/AuthContext";
 
 /**
  * Modal para mostrar los detalles de un entrenamiento seleccionado en el historial. Muestra duración, volumen total y detalles de cada ejercicio y set.
@@ -27,6 +29,7 @@ export const WorkoutDetailsModal = ({
 }: any) => {
   const { weight: userWeight } = useProfile();
   const [detailsExercise, setDetailsExercise] = useState<any>(null);
+  const { user } = useAuth();
 
   // Inferir el sistema de medición principal de la sesión para mostrar el volumen total en la unidad original
   let sessionSystem = measurementSystem;
@@ -77,6 +80,9 @@ export const WorkoutDetailsModal = ({
             showsVerticalScrollIndicator={false}
             contentContainerStyle={{ paddingBottom: verticalScale(50) }}
           >
+            {selectedItem?.id && user?.id && (
+              <PostEngagement itemKey={`hist_${selectedItem.id}`} ownerId={user.id} />
+            )}
             <StatTiles
               stats={[
                 { icon: "clock", value: `${formatDuration(selectedItem?.durationSeconds)} min`, label: t("activeWorkout.duration") },

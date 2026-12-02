@@ -419,7 +419,7 @@ export const SettingsModal = ({
               </TouchableOpacity>
 
               <Text style={{ color: colors.textSecondary, fontSize: moderateScale(11), marginTop: verticalScale(15) }}>
-                Bilt Tracker Version {packageJson.version}
+                {t("profile.appVersion", { version: packageJson.version })}
               </Text>
             </View>
           </ScrollView>

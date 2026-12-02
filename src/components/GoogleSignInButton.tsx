@@ -9,6 +9,7 @@ import { Alert, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { supabase } from "../config/supabase";
 import { useTheme } from "../context/ThemeContext";
 import { moderateScale, scale, verticalScale } from "../utils/Responsive";
+import { authErrorKey } from "../utils/authErrors";
 
 interface GoogleSignInButtonProps {
   onRegisterRequired?: (userData: {
@@ -84,7 +85,7 @@ export const GoogleSignInButton = ({
           }
         }
       } else {
-        throw new Error("No se recibió el Token de Google");
+        throw new Error("google_no_id_token");
       }
     } catch (error: any) {
       if (error.code === statusCodes.SIGN_IN_CANCELLED) {
@@ -93,7 +94,8 @@ export const GoogleSignInButton = ({
       } else if (error.code === statusCodes.PLAY_SERVICES_NOT_AVAILABLE) {
         Alert.alert(t("alerts.error"), t("errors.playServicesMissing"));
       } else {
-        Alert.alert(t("alerts.error"), error.message || t("errors.unexpected"));
+        const key = authErrorKey(error);
+        Alert.alert(t("alerts.error"), t(key === "errors.unexpected" ? "errors.googleSignIn" : key));
       }
     } finally {
       setIsLoading(false);

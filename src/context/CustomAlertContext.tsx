@@ -10,6 +10,7 @@ import {
 } from "react-native";
 import { useTheme } from "./ThemeContext";
 import { scale, verticalScale, moderateScale } from "../utils/Responsive";
+import i18n from "../config/i18n";
 
 interface AlertButton {
   text?: string;
@@ -201,7 +202,7 @@ export const CustomAlertProvider = ({ children }: { children: ReactNode }) => {
                           : colors.textPrimary,
                       }}
                     >
-                      {button.text || "OK"}
+                      {button.text || i18n.t("common.ok")}
                     </Text>
                   </TouchableOpacity>
                 );

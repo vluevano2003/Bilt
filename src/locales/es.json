@@ -16,7 +16,8 @@
     "ignore": "Ignorar",
     "config": "Configurar",
     "confirm_awesome": "¡Increíble!",
-    "close": "Cerrar"
+    "close": "Cerrar",
+    "ok": "Aceptar"
   },
   "tabs": {
     "workout": "Workout",
@@ -133,7 +134,8 @@
       "yourRoutine": "tu rutina",
       "yourAchievement": "tu logro",
       "unavailable": "Esta publicación ya no está disponible."
-    }
+    },
+    "deleteComment": "Borrar comentario"
   },
   "profile": {
     "title": "Mi Perfil",
@@ -220,7 +222,8 @@
     "achievements": "Logros",
     "measurementSystemDesc": "Cambiar entre sistema métrico e imperial actualizará las unidades (kg/lbs y km/mi) que ves en tus rutinas, historial y medidas corporales.",
     "error": "Error",
-    "saveError": "No se pudo guardar el cambio. Inténtalo de nuevo."
+    "saveError": "No se pudo guardar el cambio. Inténtalo de nuevo.",
+    "appVersion": "Bilt Tracker versión {{version}}"
   },
   "alerts": {
     "missingData": "Faltan datos",
@@ -273,7 +276,9 @@
     "userCreation": "No se pudo crear el usuario.",
     "googleSignInProgress": "El inicio de sesión ya está en curso.",
     "playServicesMissing": "Google Play Services no está disponible en este dispositivo.",
-    "timeout": "El servidor tardó demasiado en responder. Revisa tu conexión e intenta de nuevo."
+    "timeout": "El servidor tardó demasiado en responder. Revisa tu conexión e intenta de nuevo.",
+    "emailNotConfirmed": "Confirma tu correo antes de iniciar sesión. Revisa tu bandeja de entrada.",
+    "googleSignIn": "No se pudo iniciar sesión con Google. Inténtalo de nuevo."
   },
   "routines": {
     "title": "Tus Rutinas",
@@ -417,9 +422,10 @@
     "longWorkoutMsg": "Este entrenamiento lleva {{hours}} horas abierto. Si lo dejaste abierto por error, puedes descartarlo.",
     "longWorkoutSave": "Guardar de todos modos",
     "longWorkoutDiscard": "Descartar",
-    "prTitle": "¡Nuevo récord personal!",
     "prWeight": "Peso máximo: {{value}}",
-    "prVolume": "Mejor serie: {{value}}"
+    "prVolume": "Mejor serie: {{value}}",
+    "prShort": "Récord personal",
+    "minutesShort": "Min"
   },
   "historyModal": {
     "title": "Historial de Entrenamiento",

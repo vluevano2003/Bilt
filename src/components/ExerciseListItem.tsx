@@ -1,10 +1,23 @@
-import { Feather } from "@expo/vector-icons";
+import { Feather, Ionicons } from "@expo/vector-icons";
 import React from "react";
 import { LayoutAnimation, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { ScaleDecorator } from "react-native-draggable-flatlist";
 import { TouchableOpacity as GHTouchableOpacity, Swipeable } from "react-native-gesture-handler";
 import { moderateScale, scale, verticalScale } from "../utils/Responsive";
 import { useTheme } from "../context/ThemeContext";
+import Animated, { FadeInDown, useAnimatedStyle, useSharedValue, withTiming, ZoomIn } from "react-native-reanimated";
+
+const GOLD = "#EAB308";
+
+/** Brillo dorado que cubre la fila al lograr un récord y se desvanece. */
+const PrGlow = () => {
+  const o = useSharedValue(0.45);
+  React.useEffect(() => {
+    o.value = withTiming(0, { duration: 1100 });
+  }, []);
+  const style = useAnimatedStyle(() => ({ opacity: o.value }));
+  return <Animated.View pointerEvents="none" style={[{ position: "absolute", top: 0, bottom: 0, left: 0, right: 0, backgroundColor: GOLD }, style]} />;
+};
 
 
 const getSetTypeLabel = (type: string, index: number, sets?: any[]) => {
@@ -78,6 +91,7 @@ export const ExerciseListItem = React.memo(
     onOpenSetTypeModal,
     onToggleCompletion,
     onAddSet,
+    prRecords,
   }: any) => {
     const { isDarkMode } = useTheme();
     const [swipingSets, setSwipingSets] = React.useState<Record<string, boolean>>({});
@@ -265,7 +279,17 @@ export const ExerciseListItem = React.memo(
                       swipingSets[set.id] && { backgroundColor: "rgba(239, 68, 68, 0.15)" }
                     ]}
                   >
+                    {prRecords?.[set.id] && set.completed && <PrGlow />}
                     <View style={styles.colSet}>
+                      {prRecords?.[set.id] && set.completed ? (
+                        <Animated.View
+                          entering={ZoomIn.duration(300)}
+                          style={{ width: scale(28), height: scale(28), borderRadius: scale(14), backgroundColor: GOLD + "33", borderWidth: 1.5, borderColor: GOLD, alignItems: "center", justifyContent: "center" }}
+                          accessibilityLabel={t("activeWorkout.prShort")}
+                        >
+                          <Ionicons name="trophy" size={scale(14)} color={GOLD} />
+                        </Animated.View>
+                      ) : (
                       <GHTouchableOpacity
                         onPress={() => {
                           if (!isReadonly && !set.completed && onOpenSetTypeModal) {
@@ -288,6 +312,7 @@ export const ExerciseListItem = React.memo(
                           {getSetTypeLabel(set.type, setIndex, exercise.sets)}
                         </Text>
                       </GHTouchableOpacity>
+                      )}
                     </View>
 
                     <View style={styles.colPrev}>
@@ -369,6 +394,17 @@ export const ExerciseListItem = React.memo(
                     </View>
                   </View>
                 </Swipeable>
+                {prRecords?.[set.id] && set.completed && (
+                  <Animated.View
+                    entering={FadeInDown.duration(300)}
+                    style={{ flexDirection: "row", alignItems: "center", gap: scale(6), paddingLeft: scale(12), paddingTop: verticalScale(6) }}
+                  >
+                    <Ionicons name="trophy" size={scale(12)} color={GOLD} />
+                    <Text style={{ color: GOLD, fontSize: moderateScale(12), fontWeight: "800" }}>
+                      {t("activeWorkout.prShort")} · {prRecords[set.id]}
+                    </Text>
+                  </Animated.View>
+                )}
               </View>
             );
           })}

@@ -140,7 +140,7 @@ export const CommentsSheet = ({
                         </Text>
                       </View>
                       {canDelete && (
-                        <TouchableOpacity onPress={() => remove(c.id)} style={{ padding: scale(6) }} accessibilityLabel="delete">
+                        <TouchableOpacity onPress={() => remove(c.id)} style={{ padding: scale(6) }} accessibilityLabel={t("social.deleteComment")}>
                           <Feather name="trash-2" size={scale(15)} color={colors.textSecondary} />
                         </TouchableOpacity>
                       )}

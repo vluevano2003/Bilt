@@ -145,7 +145,7 @@ export const ExerciseBreakdownList = ({
                     {(isCardio ? t(`activeWorkout.units.${sets[0]?.weightUnit}`) : t("activeWorkout.weight")).toUpperCase()}
                   </Text>
                   <Text style={[s.th, s.colVal, { color: colors.textSecondary }]}>
-                    {isCardio ? "MIN" : t("activeWorkout.reps").toUpperCase()}
+                    {(isCardio ? t("activeWorkout.minutesShort") : t("activeWorkout.reps")).toUpperCase()}
                   </Text>
                 </View>
                 {sets.map((set: any, setIdx: number) => (

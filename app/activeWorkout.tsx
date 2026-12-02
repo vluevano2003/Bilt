@@ -33,7 +33,8 @@ import { WorkoutSummaryModal } from "../src/components/WorkoutSummaryModal";
 import { RestProgressBar } from "../src/components/RestProgressBar";
 import { useTheme } from "../src/context/ThemeContext";
 import { getStyles } from "../src/styles/ActiveWorkout.styles";
-import { PersonalRecord, PersonalRecordToast } from "../src/components/PersonalRecordToast";
+import * as Haptics from "expo-haptics";
+import { playCelebrationSound } from "../src/components/GamificationModals";
 
 /**
  * Vista principal del entrenamiento activo. Muestra la lista de ejercicios, estadísticas en tiempo real, y maneja toda la lógica de interacción durante el entrenamiento
@@ -111,12 +112,23 @@ export default function ActiveWorkoutScreen() {
   // Copia de los números del resumen al cerrarlo: los datos se borran de inmediato
   // y la pantalla baja mostrando solo el resumen, sin parpadear a ceros ni al estado vacío.
   const [closingSummary, setClosingSummary] = useState<any>(null);
-  const [personalRecord, setPersonalRecord] = useState<PersonalRecord | null>(null);
+  // Series que lograron récord en este entrenamiento (setId -> texto). Se muestran dentro de la fila.
+  const [prRecords, setPrRecords] = useState<Record<string, string>>({});
 
   // Al marcar una serie: primero se revisa si es récord personal, luego se completa como siempre.
+  // Al desmarcarla, su récord se quita.
   const handleToggleCompletion = (exId: string, setId: string, defaultRest: number) => {
     const pr = checkPersonalRecord(exId, setId);
-    if (pr) setPersonalRecord(pr);
+    setPrRecords((prev) => {
+      const next = { ...prev };
+      if (pr) next[setId] = pr.detail;
+      else delete next[setId];
+      return next;
+    });
+    if (pr) {
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      playCelebrationSound("streak");
+    }
     toggleSetCompletion(exId, setId, defaultRest);
   };
   const [unitModalExId, setUnitModalExId] = useState<string | null>(null);
@@ -298,6 +310,7 @@ export default function ActiveWorkoutScreen() {
           onSetChange={handleSetChange}
           onOpenSetTypeModal={(exId: string, setId: string, currentType: string) => setSetTypeModalData({ exId, setId, currentType })}
           onToggleCompletion={handleToggleCompletion}
+          prRecords={prRecords}
           onAddSet={addSetToExercise}
         />
       );
@@ -313,6 +326,7 @@ export default function ActiveWorkoutScreen() {
       handleSetChange,
       toggleSetCompletion,
       checkPersonalRecord,
+      prRecords,
       addSetToExercise,
       colors,
       styles,
@@ -717,7 +731,6 @@ export default function ActiveWorkoutScreen() {
         onConfirm={confirmSelectedExercises}
       />
     </SafeAreaView>
-    <PersonalRecordToast record={personalRecord} onHide={() => setPersonalRecord(null)} />
     {summary}
     </View>
   );

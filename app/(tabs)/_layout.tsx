@@ -37,6 +37,7 @@ export default function TabsLayout() {
     <Tabs
       screenListeners={{ tabPress: () => { Haptics.selectionAsync(); } }}
       screenOptions={{
+        sceneStyle: { backgroundColor: colors.background },
         tabBarShowLabel: true,
         tabBarStyle: {
           backgroundColor: colors.background,
