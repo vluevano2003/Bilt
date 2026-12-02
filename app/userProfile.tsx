@@ -44,6 +44,7 @@ import {
   calculateSessionVolume,
   formatDuration,
 } from "../src/utils/workoutCalculations";
+import { appLocale } from "../src/config/i18n";
 
 /**
  * Pantalla de perfil de usuario. Muestra la información del usuario, sus rutinas, historial y packs semanales.
@@ -455,7 +456,7 @@ export default function UserProfileScreen() {
                                 </Text>
                                 {earned && (
                                   <Text style={{ color: colors.primary, fontSize: moderateScale(10), textAlign: 'center', fontWeight: 'bold' }}>
-                                    ✓ {new Date(earned.earned_at).toLocaleDateString()}
+                                    ✓ {new Date(earned.earned_at).toLocaleDateString(appLocale())}
                                   </Text>
                                 )}
                                 {!earned && (

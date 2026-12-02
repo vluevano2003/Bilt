@@ -95,7 +95,10 @@
       "justNow": "Justo ahora",
       "minsAgo": "Hace {{count}} min",
       "hoursAgo": "Hace {{count}} h",
-      "daysAgo": "Hace {{count}} d"
+      "daysAgo": "Hace {{count}} d",
+      "weeksAgo": "Hace {{count}} sem",
+      "monthsAgo_one": "Hace 1 mes",
+      "monthsAgo_other": "Hace {{count}} meses"
     },
     "completedWorkout": "Completó un entrenamiento",
     "createdRoutine": "Creó una nueva rutina",
@@ -116,7 +119,8 @@
     "someone": "Alguien",
     "user": "Usuario",
     "congratulations": "¡Felicidades!",
-    "advertisement": "Publicidad"
+    "advertisement": "Publicidad",
+    "earnedAchievement": "Obtuvo un nuevo logro"
   },
   "profile": {
     "title": "Mi Perfil",
@@ -200,7 +204,10 @@
     "removeFollowerMsg": "No le avisaremos a este usuario que lo has eliminado de tus seguidores.",
     "remove": "Eliminar",
     "deleteAccountError": "No se pudo eliminar la cuenta. Inténtalo de nuevo.",
-    "achievements": "Logros"
+    "achievements": "Logros",
+    "measurementSystemDesc": "Cambiar entre sistema métrico e imperial actualizará las unidades (kg/lbs y km/mi) que ves en tus rutinas, historial y medidas corporales.",
+    "error": "Error",
+    "saveError": "No se pudo guardar el cambio. Inténtalo de nuevo."
   },
   "alerts": {
     "missingData": "Faltan datos",
@@ -392,7 +399,11 @@
     "emptyWorkoutTitle": "Entrenamiento vacío",
     "emptyWorkoutMsg": "No has completado ninguna serie válida.",
     "alarmAlertTitle": "Alarma del descanso",
-    "alarmAlertMsg": "Activa \"Alarmas y recordatorios\" para que el beep suene justo a tiempo al terminar tu descanso, incluso con la pantalla apagada."
+    "alarmAlertMsg": "Activa \"Alarmas y recordatorios\" para que el beep suene justo a tiempo al terminar tu descanso, incluso con la pantalla apagada.",
+    "longWorkoutTitle": "¿Olvidaste cerrar tu entrenamiento?",
+    "longWorkoutMsg": "Este entrenamiento lleva {{hours}} horas abierto. Si lo dejaste abierto por error, puedes descartarlo.",
+    "longWorkoutSave": "Guardar de todos modos",
+    "longWorkoutDiscard": "Descartar"
   },
   "historyModal": {
     "title": "Historial de Entrenamiento",
@@ -402,8 +413,11 @@
     "maxPlates": "Máximo de Discos",
     "recentSessions": "Últimos Entrenamientos",
     "close": "Cerrar",
-    "noHistory": "Aún no hay historial para este ejercicio.",
-    "set": "S{{num}}"
+    "noHistory": "Aún no has registrado este ejercicio",
+    "set": "S{{num}}",
+    "tabDetails": "Detalles",
+    "tabProgress": "Progreso",
+    "chartTitle": "Progreso (peso máximo)"
   },
   "muscles": {
     "chest": "Pecho",

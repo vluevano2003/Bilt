@@ -15,7 +15,8 @@
     "confirm": "Awesome!",
     "ignore": "Ignore",
     "config": "Configure",
-    "confirm_awesome": "Incredible!"
+    "confirm_awesome": "Incredible!",
+    "close": "Close"
   },
   "tabs": {
     "workout": "Workout",
@@ -94,7 +95,9 @@
       "justNow": "Just now",
       "minsAgo": "{{count}}min ago",
       "hoursAgo": "{{count}}h ago",
-      "daysAgo": "{{count}}d ago"
+      "daysAgo": "{{count}}d ago",
+      "weeksAgo": "{{count}}w ago",
+      "monthsAgo": "{{count}}mo ago"
     },
     "completedWorkout": "Completed a workout",
     "createdRoutine": "Created a new routine",
@@ -115,7 +118,8 @@
     "someone": "Someone",
     "user": "User",
     "congratulations": "Congratulations!",
-    "advertisement": "Advertisement"
+    "advertisement": "Advertisement",
+    "earnedAchievement": "Earned a new achievement"
   },
   "profile": {
     "title": "My Profile",
@@ -162,7 +166,8 @@
       "successSave": "Profile updated successfully.",
       "errorSave": "Could not save changes.",
       "usernameTakenTitle": "Username unavailable",
-      "usernameTakenMsg": "This username is already in use. Please choose a different one."
+      "usernameTakenMsg": "This username is already in use. Please choose a different one.",
+      "invalidCredentials": "The email or password you entered is incorrect."
     },
     "workoutHistory": "Workout History",
     "noHistory": "The history is empty.",
@@ -199,7 +204,9 @@
     "removeFollowerMsg": "We won't tell them they've been removed from your followers.",
     "remove": "Remove",
     "deleteAccountError": "Could not delete account. Please try again.",
-    "achievements": "Logros"
+    "achievements": "Achievements",
+    "error": "Error",
+    "saveError": "Couldn't save the change. Please try again."
   },
   "alerts": {
     "missingData": "Missing data",
@@ -391,7 +398,11 @@
     "emptyWorkoutTitle": "Empty Workout",
     "emptyWorkoutMsg": "You haven't completed any valid sets.",
     "alarmAlertTitle": "Rest timer alarm",
-    "alarmAlertMsg": "Allow \"Alarms & reminders\" so the beep sounds right on time when your rest ends, even with the screen off."
+    "alarmAlertMsg": "Allow \"Alarms & reminders\" so the beep sounds right on time when your rest ends, even with the screen off.",
+    "longWorkoutTitle": "Did you forget to close your workout?",
+    "longWorkoutMsg": "This workout has been open for {{hours}} hours. If you left it open by mistake, you can discard it.",
+    "longWorkoutSave": "Save anyway",
+    "longWorkoutDiscard": "Discard"
   },
   "historyModal": {
     "title": "Workout History",
@@ -401,8 +412,11 @@
     "maxPlates": "Max Plates",
     "recentSessions": "Recent Sessions",
     "close": "Close",
-    "noHistory": "No history available for this exercise yet.",
-    "set": "S{{num}}"
+    "noHistory": "You haven't logged this exercise yet",
+    "set": "S{{num}}",
+    "tabDetails": "Details",
+    "tabProgress": "Progress",
+    "chartTitle": "Progress (max weight)"
   },
   "muscles": {
     "chest": "Chest",

@@ -28,6 +28,7 @@ import {
 import { AchievementModal, StreakModal } from "../components/GamificationModals";
 import { supabase } from "../config/supabase";
 import { useAuth } from "./AuthContext";
+import { isValidSet } from "../utils/workoutCalculations";
 
 const debugLog = (...args: any[]) => {
   if (__DEV__) console.log(...args);
@@ -806,7 +807,7 @@ export const ActiveWorkoutProvider = ({
       const completedExercises = activeRoutine.exercises
         .map((ex) => ({
           ...ex,
-          sets: ex.sets.filter((set) => set.completed).map((set) => {
+          sets: ex.sets.filter(isValidSet).map((set) => {
             if (set.weightUnit === "bodyweight" && measurementSystem) {
               return {
                 ...set,

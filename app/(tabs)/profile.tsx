@@ -36,6 +36,7 @@ import {
   calculateSessionVolume,
   formatDuration,
 } from "../../src/utils/workoutCalculations";
+import { appLocale } from "../../src/config/i18n";
 
 const debugLog = (...args: any[]) => {
   if (__DEV__) console.log(...args);
@@ -303,7 +304,7 @@ const AchievementsList = ({ achievements, loading, colors, styles, t, totalWorko
             </Text>
             {earned && (
               <Text style={{ color: colors.primary, fontSize: moderateScale(10), textAlign: 'center', fontWeight: 'bold' }}>
-                ✓ {new Date(earned.earned_at).toLocaleDateString()}
+                ✓ {new Date(earned.earned_at).toLocaleDateString(appLocale())}
               </Text>
             )}
             {!earned && (

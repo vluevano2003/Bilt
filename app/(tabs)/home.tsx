@@ -883,7 +883,7 @@ export default function HomeScreen() {
                       marginBottom: verticalScale(5),
                     }}
                   >
-                    Publicidad
+                    {t("social.advertisement")}
                   </Text>
                   <BannerAd
                     unitId={

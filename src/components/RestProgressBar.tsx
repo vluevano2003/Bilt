@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from "react";
-import { StyleSheet } from "react-native";
+import { StyleSheet, useWindowDimensions } from "react-native";
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -13,6 +13,8 @@ import { verticalScale } from "../utils/Responsive";
  * El total es el mayor tiempo restante visto en este descanso (crece con +15).
  */
 export const RestProgressBar = ({ remaining, color }: { remaining: number; color: string }) => {
+  // Ancho en px de pantalla: un % se calcula sin el padding del banner y deja hueco a la derecha.
+  const { width } = useWindowDimensions();
   const total = useRef(remaining);
   if (remaining > total.current) total.current = remaining;
 
@@ -25,7 +27,7 @@ export const RestProgressBar = ({ remaining, color }: { remaining: number; color
     });
   }, [remaining]);
 
-  const style = useAnimatedStyle(() => ({ width: `${progress.value * 100}%` }));
+  const style = useAnimatedStyle(() => ({ width: progress.value * width }));
 
   return <Animated.View style={[styles.bar, { backgroundColor: color }, style]} />;
 };

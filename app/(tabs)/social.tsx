@@ -34,6 +34,7 @@ import { useTheme } from "../../src/context/ThemeContext";
 import { getStyles } from "../../src/styles/SocialScreen.styles";
 import { ItemDetailsModal } from "../../src/components/ProfileModals";
 import { ClayCard } from "../../src/components/ClayCard";
+import { appLocale } from "../../src/config/i18n";
 
 const debugLog = (...args: any[]) => {
   if (__DEV__) console.log(...args);
@@ -72,7 +73,7 @@ const getTimeAgo = (timestamp: number, t: any) => {
       count: diffInDays,
       defaultValue: `Hace ${diffInDays} d`,
     });
-  return new Date(timestamp).toLocaleDateString();
+  return new Date(timestamp).toLocaleDateString(appLocale());
 };
 
 const ITEMS_PER_PAGE = 15;

@@ -1,6 +1,6 @@
 import { AntDesign, Feather, FontAwesome } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
-import React from "react";
+import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   ActivityIndicator,
@@ -16,7 +16,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { SocialUser } from "../../hooks/useProfile";
 import { ClayCard } from "./ClayCard";
 import { useAuth } from "../context/AuthContext";
-import { ExerciseBreakdownList, SheetHandle, StatTiles } from "./WorkoutBreakdown";
+import { ExerciseBreakdownList, StatTiles } from "./WorkoutBreakdown";
+import { ExerciseDetailsModal } from "./RoutinesModals";
 import { useTheme } from "../context/ThemeContext";
 import { getStyles } from "../styles/Profile.styles";
 import { moderateScale, scale, verticalScale } from "../utils/Responsive";
@@ -309,6 +310,7 @@ export const ItemDetailsModal = ({
   const { colors } = useTheme();
   const styles = getStyles(colors);
   const insets = useSafeAreaInsets();
+  const [detailsExercise, setDetailsExercise] = useState<any>(null);
 
   if (!item) return null;
 
@@ -335,7 +337,6 @@ export const ItemDetailsModal = ({
     >
       <View style={styles.modalOverlay}>
         <View style={styles.modalContent}>
-          <SheetHandle />
           <View style={[styles.modalHeader, { alignItems: "flex-start" }]}>
             <View style={{ flex: 1, paddingRight: scale(15) }}>
               <Text style={styles.modalTitle}>
@@ -402,7 +403,7 @@ export const ItemDetailsModal = ({
             />
             )}
 
-            <ExerciseBreakdownList exercises={item.exercises} mode={type === "routine" ? "routine" : "history"} />
+            <ExerciseBreakdownList exercises={item.exercises} mode={type === "routine" ? "routine" : "history"} onPressExercise={setDetailsExercise} />
 
             {type === "routine" && (
               <TouchableOpacity
@@ -439,6 +440,11 @@ export const ItemDetailsModal = ({
           </ScrollView>
         </View>
       </View>
+      <ExerciseDetailsModal
+        visible={!!detailsExercise}
+        onClose={() => setDetailsExercise(null)}
+        exercise={detailsExercise}
+      />
     </Modal>
   );
 };

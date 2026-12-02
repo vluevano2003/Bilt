@@ -1,4 +1,5 @@
 import { Feather, Ionicons } from "@expo/vector-icons";
+import { Audio } from "expo-av";
 import * as Haptics from "expo-haptics";
 import React, { useEffect } from "react";
 import { useTranslation } from "react-i18next";
@@ -23,6 +24,22 @@ const FLAME = "#F26419";
 const STAGE = moderateScale(170);
 const RAYS = 12;
 const SPARKS = 10;
+const SOUNDS = {
+  streak: require("../../assets/sounds/racha.mp3"),
+  achievement: require("../../assets/sounds/achievement.mp3"),
+};
+
+/** Reproduce un sonido una vez y libera el reproductor al terminar. */
+const playOnce = async (source: number) => {
+  try {
+    const { sound } = await Audio.Sound.createAsync(source, { shouldPlay: true });
+    sound.setOnPlaybackStatusUpdate((st) => {
+      if (st.isLoaded && st.didJustFinish) sound.unloadAsync();
+    });
+  } catch {
+    // Sin audio la celebración sigue funcionando.
+  }
+};
 
 /** Chispa que sale disparada desde el centro y se desvanece. */
 const Spark = ({ index, color, progress }: { index: number; color: string; progress: SharedValue<number> }) => {
@@ -41,7 +58,7 @@ const Spark = ({ index, color, progress }: { index: number; color: string; progr
  * Escenario de celebración estilo Duolingo: rayos que giran, halo que late,
  * chispas que estallan y el ícono que aparece con un "pop" controlado.
  */
-const CelebrationStage = ({ color, children }: { color: string; children: React.ReactNode }) => {
+const CelebrationStage = ({ color, sound, children }: { color: string; sound: keyof typeof SOUNDS; children: React.ReactNode }) => {
   const pop = useSharedValue(0);
   const rays = useSharedValue(0);
   const glow = useSharedValue(0);
@@ -49,6 +66,7 @@ const CelebrationStage = ({ color, children }: { color: string; children: React.
 
   useEffect(() => {
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    playOnce(SOUNDS[sound]);
     pop.value = withSequence(
       withTiming(1.18, { duration: 260, easing: Easing.out(Easing.cubic) }),
       withTiming(1, { duration: 180, easing: Easing.inOut(Easing.quad) }),
@@ -120,7 +138,7 @@ export const StreakModal = ({ visible, streak, onClose }: StreakModalProps) => {
     <Modal transparent visible={visible} animationType="fade" onRequestClose={onClose}>
       <View style={styles.overlay}>
         <View style={[styles.card, { backgroundColor: colors.surface }]}>
-          <CelebrationStage color={FLAME}>
+          <CelebrationStage color={FLAME} sound="streak">
             <Ionicons name="flame" size={moderateScale(84)} color={FLAME} />
           </CelebrationStage>
 
@@ -159,7 +177,7 @@ export const AchievementModal = ({ visible, achievementId, onClose }: Achievemen
       <View style={styles.overlay}>
         {/* key: si se encadenan varios logros, la animación se reinicia con cada uno */}
         <View key={achievement.id} style={[styles.card, { backgroundColor: colors.surface }]}>
-          <CelebrationStage color={achievement.color}>
+          <CelebrationStage color={achievement.color} sound="achievement">
             <View style={[styles.badge, { backgroundColor: achievement.color + "26", borderColor: achievement.color }]}>
               <Feather name={achievement.icon as any} size={moderateScale(46)} color={achievement.color} />
             </View>

@@ -29,3 +29,6 @@ i18n.use(initReactI18next).init({
 });
 
 export default i18n;
+
+/** Locale para fechas según el idioma elegido en la app (no el del teléfono). */
+export const appLocale = () => (i18n.language?.startsWith("es") ? "es-ES" : "en-US");

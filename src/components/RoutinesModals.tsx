@@ -2,12 +2,10 @@ import {
   AntDesign,
   Feather,
   FontAwesome,
-  FontAwesome5,
 } from "@expo/vector-icons";
 import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
-  Image,
   KeyboardAvoidingView,
   Modal,
   Platform,
@@ -32,7 +30,8 @@ import { CustomInput } from "./CustomInput";
 import { PrimaryButton } from "./PrimaryButton";
 import { SecondaryButton } from "./SecondaryButton";
 import { SetTypeSelectorModal } from "./SetTypeSelectorModal";
-import { ExerciseBreakdownList, MuscleLabel, SheetHandle } from "./WorkoutBreakdown";
+import { ExerciseBreakdownList, MuscleLabel } from "./WorkoutBreakdown";
+import { ExerciseDetailsModal } from "./ExerciseDetailsModal";
 
 const cycleSetType = (currentType: string) => {
   switch (currentType) {
@@ -91,230 +90,8 @@ const getSetTypeBackground = (type: string | undefined) => {
   }
 };
 
-/**
- * Modal para mostrar los detalles de un ejercicio, con imagen (si existe), descripción y músculos trabajados, y opción a cerrar el modal
- * @param param0
- * @returns
- */
-export const ExerciseDetailsModal = ({ visible, onClose, exercise }: any) => {
-  const { t } = useTranslation();
-  const { colors } = useTheme();
-  const styles = getStyles(colors);
-  const insets = useSafeAreaInsets();
-
-  if (!exercise) return null;
-
-  const name = t(`exercises.${exercise.id}`);
-  const description = t(`exerciseDetails.${exercise.id}.description`, {
-    defaultValue: t("routines.noExercises"),
-  });
-  const submuscles = t(`exerciseDetails.${exercise.id}.submuscles`, {
-    defaultValue: t("routines.unspecifiedSubmuscles"),
-  });
-
-  return (
-    <Modal
-      visible={visible}
-      animationType="fade"
-      transparent={true}
-      onRequestClose={onClose}
-    >
-      <View style={styles.modalOverlayCentered}>
-        <View
-          style={[
-            styles.modalContentCentered,
-            {
-              paddingHorizontal: 0,
-              paddingBottom: 0,
-              paddingTop: verticalScale(25),
-              maxHeight: "80%",
-            },
-          ]}
-        >
-          <View style={[styles.modalHeader, { paddingHorizontal: scale(25) }]}>
-            <Text style={[styles.modalTitle, { flex: 1 }]} numberOfLines={2}>
-              {name}
-            </Text>
-            <TouchableOpacity onPress={onClose} style={{ padding: scale(5) }}>
-              <AntDesign
-                name="close"
-                size={scale(24)}
-                color={colors.textPrimary}
-              />
-            </TouchableOpacity>
-          </View>
-
-          <ScrollView
-            style={{ flexShrink: 1 }}
-            showsVerticalScrollIndicator={true}
-            contentContainerStyle={{
-              paddingHorizontal: scale(25),
-              paddingBottom: Math.max(
-                verticalScale(80),
-                insets.bottom + verticalScale(40),
-              ),
-            }}
-          >
-            {exercise.imageUrl ? (
-              <Image
-                source={{ uri: exercise.imageUrl }}
-                style={{
-                  width: "100%",
-                  height: verticalScale(200),
-                  borderRadius: scale(15),
-                  marginBottom: verticalScale(25),
-                  borderWidth: 1,
-                  borderColor: colors.border,
-                }}
-                resizeMode="cover"
-              />
-            ) : (
-              <View
-                style={{
-                  width: "100%",
-                  height: verticalScale(200),
-                  backgroundColor: colors.surface,
-                  borderRadius: scale(15),
-                  justifyContent: "center",
-                  alignItems: "center",
-                  marginBottom: verticalScale(25),
-                  borderWidth: 1,
-                  borderColor: colors.border,
-                }}
-              >
-                <FontAwesome5
-                  name="image"
-                  size={scale(40)}
-                  color={colors.textSecondary}
-                />
-                <Text
-                  style={{
-                    color: colors.textSecondary,
-                    marginTop: verticalScale(10),
-                    fontSize: moderateScale(12),
-                  }}
-                >
-                  {t("routines.animationComingSoon")}
-                </Text>
-              </View>
-            )}
-
-            <View style={{ marginBottom: verticalScale(20) }}>
-              <Text
-                style={{
-                  color: colors.textPrimary,
-                  fontSize: moderateScale(18),
-                  fontWeight: "bold",
-                  marginBottom: verticalScale(10),
-                }}
-              >
-                {t("activeWorkout.musclesWorked")}
-              </Text>
-              <View
-                style={{
-                  flexDirection: "row",
-                  alignItems: "center",
-                  flexWrap: "wrap",
-                  gap: scale(10),
-                }}
-              >
-                <View
-                  style={{
-                    backgroundColor: colors.surfaceAlt,
-                    paddingHorizontal: scale(12),
-                    paddingVertical: verticalScale(6),
-                    borderRadius: scale(20),
-                    borderWidth: 1,
-                    borderColor: colors.border,
-                  }}
-                >
-                  <Text
-                    style={{
-                      color: colors.textSecondary,
-                      fontWeight: "bold",
-                      fontSize: moderateScale(12),
-                    }}
-                  >
-                    {t("routines.synergists")}
-                  </Text>
-                </View>
-                <Text
-                  style={{
-                    color: colors.textSecondary,
-                    fontSize: moderateScale(14),
-                    flexShrink: 1,
-                  }}
-                >
-                  {submuscles}
-                </Text>
-              </View>
-            </View>
-
-            <View>
-              <Text
-                style={{
-                  color: colors.textPrimary,
-                  fontSize: moderateScale(18),
-                  fontWeight: "bold",
-                  marginBottom: verticalScale(10),
-                }}
-              >
-                {t("routines.instructions")}
-              </Text>
-              {description
-                ? description.split("\n").map((paragraph, index) => {
-                    if (!paragraph.trim()) return null;
-                    
-                    let text = paragraph.trim();
-                    text = text.replace(/^[^a-zA-Z0-9áéíóúÁÉÍÓÚñÑ]+/, "").trim();
-
-                    let prefix = "";
-                    let content = text;
-                    const colonIndex = text.indexOf(":");
-                    
-                    if (colonIndex !== -1 && colonIndex < 20) {
-                      prefix = text.substring(0, colonIndex + 1) + " ";
-                      content = text.substring(colonIndex + 1).trim();
-                    }
-
-                    return (
-                      <View
-                        key={index}
-                        style={{
-                          backgroundColor: colors.surface,
-                          padding: scale(15),
-                          borderRadius: scale(12),
-                          marginBottom: verticalScale(12),
-                          borderWidth: 1,
-                          borderColor: "rgba(150, 150, 150, 0.1)",
-                        }}
-                      >
-                        <Text
-                          style={{
-                            color: colors.textSecondary,
-                            fontSize: moderateScale(14),
-                            lineHeight: moderateScale(22),
-                            textAlign: "justify",
-                          }}
-                        >
-                          {prefix ? (
-                            <Text style={{ fontWeight: "bold", color: colors.textPrimary }}>
-                              {prefix}
-                            </Text>
-                          ) : null}
-                          {content}
-                        </Text>
-                      </View>
-                    );
-                  })
-                : null}
-            </View>
-          </ScrollView>
-        </View>
-      </View>
-    </Modal>
-  );
-};
+// Vive en su propio archivo; se re-exporta para no cambiar los imports existentes.
+export { ExerciseDetailsModal };
 
 /**
  * Modal para crear un nuevo pack semanal, con campos para nombre y descripción, listado de rutinas propias para seleccionar (hasta 6) y botón para guardar el pack
@@ -802,7 +579,6 @@ export const ReadonlyRoutineModal = ({
               },
             ]}
           >
-            <SheetHandle />
             <View
               style={[styles.modalHeader, { paddingHorizontal: scale(25) }]}
             >

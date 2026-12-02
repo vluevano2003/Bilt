@@ -1,9 +1,10 @@
 import { useProfile } from "@/hooks/useProfile";
 import { AntDesign } from "@expo/vector-icons";
-import React from "react";
+import React, { useState } from "react";
 import { Modal, ScrollView, Text, TouchableOpacity, View } from "react-native";
 import { scale, verticalScale } from "../utils/Responsive";
-import { ExerciseBreakdownList, SheetHandle, StatTiles } from "./WorkoutBreakdown";
+import { ExerciseBreakdownList, StatTiles } from "./WorkoutBreakdown";
+import { ExerciseDetailsModal } from "./RoutinesModals";
 import {
   calculateSessionVolume,
   formatDuration,
@@ -25,6 +26,7 @@ export const WorkoutDetailsModal = ({
   insets,
 }: any) => {
   const { weight: userWeight } = useProfile();
+  const [detailsExercise, setDetailsExercise] = useState<any>(null);
 
   // Inferir el sistema de medición principal de la sesión para mostrar el volumen total en la unidad original
   let sessionSystem = measurementSystem;
@@ -59,7 +61,6 @@ export const WorkoutDetailsModal = ({
             },
           ]}
         >
-          <SheetHandle />
           <View style={styles.modalHeader}>
             <Text style={[styles.modalTitle, { color: colors.textPrimary }]}>
               {selectedItem?.routineName}
@@ -92,10 +93,15 @@ export const WorkoutDetailsModal = ({
               ]}
             />
 
-            <ExerciseBreakdownList exercises={selectedItem?.exercises} mode="history" />
+            <ExerciseBreakdownList exercises={selectedItem?.exercises} mode="history" onPressExercise={setDetailsExercise} />
           </ScrollView>
         </View>
       </View>
+      <ExerciseDetailsModal
+        visible={!!detailsExercise}
+        onClose={() => setDetailsExercise(null)}
+        exercise={detailsExercise}
+      />
     </Modal>
   );
 };

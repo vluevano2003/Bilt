@@ -41,11 +41,6 @@ export const MuscleLabel = ({ id, fallback, style }: { id?: string; fallback?: s
   return <Text style={style}>{t(`muscles.${muscle}`)}</Text>;
 };
 
-/** Asa de arrastre de las hojas inferiores (estilo Spotify). */
-export const SheetHandle = () => {
-  const { colors } = useTheme();
-  return <View style={[s.handle, { backgroundColor: colors.border }]} />;
-};
 
 type Stat = { icon: React.ComponentProps<typeof Feather>["name"]; value: string; label: string };
 
@@ -120,7 +115,15 @@ export const ExerciseBreakdownList = ({
                 <Text style={[s.indexText, { color: colors.textPrimary }]}>{index + 1}</Text>
               </View>
               <View style={{ flex: 1 }}>
-                <Text style={[s.exerciseName, { color: colors.textPrimary }]}>{name}</Text>
+                <Text style={[s.exerciseName, { color: colors.textPrimary }]}>
+                  {name}
+                  {onPressExercise && (
+                    <Text>
+                      {"  "}
+                      <Feather name="info" size={scale(14)} color={colors.textSecondary} />
+                    </Text>
+                  )}
+                </Text>
                 {muscle && i18n.exists(`muscles.${muscle}`) && (
                   <Text style={[s.muscle, { color: colors.textSecondary }]}>{t(`muscles.${muscle}`)}</Text>
                 )}
@@ -171,13 +174,6 @@ export const ExerciseBreakdownList = ({
 };
 
 const s = StyleSheet.create({
-  handle: {
-    alignSelf: "center",
-    width: scale(40),
-    height: verticalScale(5),
-    borderRadius: 3,
-    marginBottom: verticalScale(14),
-  },
   tilesRow: { flexDirection: "row", gap: scale(8), marginBottom: verticalScale(24) },
   tile: {
     flex: 1,
