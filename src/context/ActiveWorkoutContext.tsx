@@ -17,7 +17,7 @@ import React, {
   useState,
 } from "react";
 import { useTranslation } from "react-i18next";
-import { Alert, AppState } from "react-native";
+import { Alert, AppState, Vibration } from "react-native";
 import {
   ExerciseSet,
   Routine,
@@ -25,7 +25,7 @@ import {
   SetType,
   WeightUnit,
 } from "../../hooks/useRoutines";
-import { AchievementModal, StreakModal } from "../components/GamificationModals";
+import { AchievementModal, playAppSound, StreakModal } from "../components/GamificationModals";
 import { supabase } from "../config/supabase";
 import { useAuth } from "./AuthContext";
 import { isValidSet } from "../utils/workoutCalculations";
@@ -418,7 +418,9 @@ export const ActiveWorkoutProvider = ({
     try {
       const trigger: TimestampTrigger = {
         type: TriggerType.TIMESTAMP,
-        timestamp: endTimestamp,
+        // Con la app abierta, el temporizador de JS suena primero (por medios) y cancela este
+        // respaldo; el margen evita que ambos suenen a la vez.
+        timestamp: endTimestamp + (AppState.currentState === "active" ? 1500 : 0),
         // SET_ALARM_CLOCK: el tipo que Android (y Honor/Huawei) casi nunca retrasa en segundo plano.
         alarmManager: {
           type: AlarmType.SET_ALARM_CLOCK,
@@ -434,10 +436,15 @@ export const ActiveWorkoutProvider = ({
       // Sin permiso de alarma exacta Android retrasa el trigger varios minutos;
       // si JS sigue vivo, el beep suena ya y el trigger queda solo como respaldo.
       if (token === restResolveTokenRef.current) {
-        notifee
-          .cancelTriggerNotification(BEEP_NOTIFICATION_ID)
-          .then(() => notifee.displayNotification(beepNotification()))
-          .catch(debugError);
+        notifee.cancelTriggerNotification(BEEP_NOTIFICATION_ID).catch(debugError);
+        if (AppState.currentState === "active") {
+          // App abierta: el beep va por el canal de medios (mismo volumen que la música y los
+          // demás sonidos); la notificación usa el volumen de notificaciones, que suele ser más bajo.
+          playAppSound("beep");
+          Vibration.vibrate([0, 300, 250, 500]);
+        } else {
+          notifee.displayNotification(beepNotification()).catch(debugError);
+        }
       }
       handleRestFinished(token);
     }, delayMs);

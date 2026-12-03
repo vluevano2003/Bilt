@@ -421,9 +421,8 @@
     "longWorkoutMsg": "This workout has been open for {{hours}} hours. If you left it open by mistake, you can discard it.",
     "longWorkoutSave": "Save anyway",
     "longWorkoutDiscard": "Discard",
-    "prWeight": "Max weight: {{value}}",
-    "prVolume": "Best set: {{value}}",
-    "prShort": "Personal record",
+    "prWeight": "Weight record · {{value}}",
+    "prVolume": "Volume record · {{value}}",
     "minutesShort": "Min"
   },
   "historyModal": {

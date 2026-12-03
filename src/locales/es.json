@@ -422,9 +422,8 @@
     "longWorkoutMsg": "Este entrenamiento lleva {{hours}} horas abierto. Si lo dejaste abierto por error, puedes descartarlo.",
     "longWorkoutSave": "Guardar de todos modos",
     "longWorkoutDiscard": "Descartar",
-    "prWeight": "Peso máximo: {{value}}",
-    "prVolume": "Mejor serie: {{value}}",
-    "prShort": "Récord personal",
+    "prWeight": "Récord de peso · {{value}}",
+    "prVolume": "Récord de volumen · {{value}}",
     "minutesShort": "Min"
   },
   "historyModal": {

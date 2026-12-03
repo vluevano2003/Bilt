@@ -452,7 +452,7 @@ export default function UserProfileScreen() {
                                 </Text>
                                 {earned && (
                                   <Text style={{ color: colors.primary, fontSize: moderateScale(10), textAlign: 'center', fontWeight: 'bold' }}>
-                                    ✓ {new Date(earned.earned_at).toLocaleDateString(appLocale())}
+                                    <Feather name="check-circle" size={moderateScale(10)} color={colors.primary} /> {new Date(earned.earned_at).toLocaleDateString(appLocale())}
                                   </Text>
                                 )}
                                 {!earned && (

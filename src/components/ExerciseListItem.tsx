@@ -5,66 +5,104 @@ import { ScaleDecorator } from "react-native-draggable-flatlist";
 import { TouchableOpacity as GHTouchableOpacity, Swipeable } from "react-native-gesture-handler";
 import { moderateScale, scale, verticalScale } from "../utils/Responsive";
 import { useTheme } from "../context/ThemeContext";
-import Animated, { FadeInDown, useAnimatedStyle, useSharedValue, withTiming, ZoomIn } from "react-native-reanimated";
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
+import { getSetTypeBackground, getSetTypeColor, getSetTypeLabel } from "../utils/setTypes";
 
-const GOLD = "#EAB308";
+// Récord de peso: dorado con trofeo. Récord de volumen (mejor serie): morado con tendencia.
+const PR_STYLE = {
+  weight: { color: "#EAB308", icon: "trophy" },
+  volume: { color: "#A855F7", icon: "trending-up" },
+} as const;
 
-/** Brillo dorado que cubre la fila al lograr un récord y se desvanece. */
-const PrGlow = () => {
-  const o = useSharedValue(0.45);
+type PrKind = keyof typeof PR_STYLE;
+type SetRecords = { weight?: string; volume?: string };
+
+/** Tipo que pinta la fila: si la serie rompió ambos récords, manda el de peso. */
+const rowPrKind = (pr: SetRecords | undefined, completed: boolean): PrKind | undefined =>
+  !completed || !pr ? undefined : pr.weight ? "weight" : pr.volume ? "volume" : undefined;
+
+// El récord se dibuja en capas aparte siempre montadas. Cambiar el borde/fondo de la propia fila
+// (que tiene overflow: hidden) o montar/desmontar vistas animadas dentro de ella hacía que en
+// Android (arquitectura nueva) su contenido dejara de verse.
+
+const ROW_RADIUS = scale(8);
+const FILL = { position: "absolute", top: 0, bottom: 0, left: 0, right: 0, borderRadius: ROW_RADIUS } as const;
+
+/**
+ * Fondo del récord (debajo del contenido): tapa el verde de "completada" con el tinte del récord
+ * y hace un destello al lograrlo. Siempre montado; sin récord es transparente.
+ */
+const PrBackground = ({ kind, base }: { kind?: PrKind; base: string }) => {
+  const o = useSharedValue(0);
   React.useEffect(() => {
-    o.value = withTiming(0, { duration: 1100 });
-  }, []);
+    o.value = 0;
+    if (kind) {
+      o.value = 0.45;
+      o.value = withTiming(0, { duration: 1100 });
+    }
+  }, [kind]);
+  const glow = useAnimatedStyle(() => ({ opacity: o.value }));
+  const color = kind ? PR_STYLE[kind].color : "transparent";
+  return (
+    <View pointerEvents="none" style={[FILL, { backgroundColor: kind ? base : "transparent" }]}>
+      <View style={[FILL, { backgroundColor: kind ? color + "30" : "transparent" }]} />
+      <Animated.View style={[FILL, { backgroundColor: color }, glow]} />
+    </View>
+  );
+};
+
+const CAPTION_MS = 3500;
+
+/** Leyendas del récord: aparecen al lograrlo y se desvanecen solas para que la lista quede limpia. */
+const PrCaptions = ({ records }: { records?: SetRecords }) => {
+  const key = records ? `${records.weight ?? ""}|${records.volume ?? ""}` : "";
+  const [visible, setVisible] = React.useState(false);
+  const o = useSharedValue(0);
+  React.useEffect(() => {
+    if (!key) {
+      setVisible(false);
+      return;
+    }
+    setVisible(true);
+    o.value = withTiming(1, { duration: 200 });
+    const fade = setTimeout(() => (o.value = withTiming(0, { duration: 350 })), CAPTION_MS);
+    const hide = setTimeout(() => setVisible(false), CAPTION_MS + 380);
+    return () => {
+      clearTimeout(fade);
+      clearTimeout(hide);
+    };
+  }, [key]);
   const style = useAnimatedStyle(() => ({ opacity: o.value }));
-  return <Animated.View pointerEvents="none" style={[{ position: "absolute", top: 0, bottom: 0, left: 0, right: 0, backgroundColor: GOLD }, style]} />;
+  if (!visible || !records) return null;
+  return (
+    <Animated.View style={style}>
+      {(["weight", "volume"] as PrKind[])
+        .filter((k) => records[k])
+        .map((k) => (
+          <View key={k} style={{ flexDirection: "row", alignItems: "center", gap: scale(5), paddingLeft: scale(10), paddingTop: verticalScale(5) }}>
+            <Ionicons name={PR_STYLE[k].icon} size={scale(12)} color={PR_STYLE[k].color} />
+            <Text style={{ color: PR_STYLE[k].color, fontSize: moderateScale(12), fontWeight: "700" }}>{records[k]}</Text>
+          </View>
+        ))}
+    </Animated.View>
+  );
+};
+
+/** Escala con "pop" cuando cambia el récord de la serie. */
+const PopOnChange = ({ trigger, children }: { trigger?: string; children: React.ReactNode }) => {
+  const sc = useSharedValue(1);
+  React.useEffect(() => {
+    if (!trigger) return;
+    sc.value = 0.4;
+    sc.value = withTiming(1, { duration: 280 });
+  }, [trigger]);
+  const style = useAnimatedStyle(() => ({ transform: [{ scale: sc.value }] }));
+  return <Animated.View style={style}>{children}</Animated.View>;
 };
 
 
-const getSetTypeLabel = (type: string, index: number, sets?: any[]) => {
-  if (type && type !== "normal") {
-    switch (type) {
-      case "warmup": return "W";
-      case "dropset": return "D";
-      case "topset": return "T";
-      case "backoff": return "B";
-    }
-  }
 
-  if (!sets) return (index + 1).toString();
 
-  let normalCount = 0;
-  for (let i = 0; i <= index; i++) {
-    const sType = sets[i]?.type;
-    if (!sType || sType === "normal") {
-      normalCount++;
-    }
-  }
-  return normalCount.toString();
-};
-
-const getSetTypeColor = (type: string, defaultColor: string, colors: any) => {
-  switch (type) {
-    case "warmup": return "#F59E0B"; // Amber
-    case "dropset": return "#3B82F6"; // Blue
-    case "topset": return "#EF4444"; // Red
-    case "backoff": return "#10B981"; // Green
-    case "normal":
-    default:
-      return defaultColor;
-  }
-};
-
-const getSetTypeBackground = (type: string | undefined, isDarkMode: boolean) => {
-  switch (type) {
-    case "warmup": return isDarkMode ? "rgba(245, 158, 11, 0.05)" : "rgba(245, 158, 11, 0.1)"; // Amber
-    case "dropset": return isDarkMode ? "rgba(59, 130, 246, 0.05)" : "rgba(59, 130, 246, 0.1)"; // Blue
-    case "topset": return isDarkMode ? "rgba(239, 68, 68, 0.05)" : "rgba(239, 68, 68, 0.1)"; // Red
-    case "backoff": return isDarkMode ? "rgba(16, 185, 129, 0.05)" : "rgba(16, 185, 129, 0.1)"; // Green
-    case "normal":
-    default:
-      return isDarkMode ? "rgba(255, 255, 255, 0.03)" : "rgba(0, 0, 0, 0.03)";
-  }
-};
 
 /**
  * Componente que representa un ejercicio dentro de la lista de ejercicios activos, mostrando su nombre, sets, pesos, repeticiones y permitiendo marcar sets como completados, editar valores y acceder a detalles o temporizador de descanso.
@@ -279,17 +317,11 @@ export const ExerciseListItem = React.memo(
                       swipingSets[set.id] && { backgroundColor: "rgba(239, 68, 68, 0.15)" }
                     ]}
                   >
-                    {prRecords?.[set.id] && set.completed && <PrGlow />}
+                    <PrBackground kind={rowPrKind(prRecords?.[set.id], set.completed)} base={colors.surface} />
                     <View style={styles.colSet}>
-                      {prRecords?.[set.id] && set.completed ? (
-                        <Animated.View
-                          entering={ZoomIn.duration(300)}
-                          style={{ width: scale(28), height: scale(28), borderRadius: scale(14), backgroundColor: GOLD + "33", borderWidth: 1.5, borderColor: GOLD, alignItems: "center", justifyContent: "center" }}
-                          accessibilityLabel={t("activeWorkout.prShort")}
-                        >
-                          <Ionicons name="trophy" size={scale(14)} color={GOLD} />
-                        </Animated.View>
-                      ) : (
+                      {(() => {
+                        const prKind = rowPrKind(prRecords?.[set.id], set.completed);
+                        return (
                       <GHTouchableOpacity
                         onPress={() => {
                           if (!isReadonly && !set.completed && onOpenSetTypeModal) {
@@ -297,22 +329,32 @@ export const ExerciseListItem = React.memo(
                           }
                         }}
                         disabled={isReadonly || set.completed}
+                        accessibilityLabel={prKind ? [prRecords[set.id].weight, prRecords[set.id].volume].filter(Boolean).join(". ") : undefined}
                         style={{
-                          backgroundColor: (set.type && set.type !== "normal") ? getSetTypeColor(set.type, colors.surface, colors) : "rgba(0,0,0,0.05)",
+                          backgroundColor: prKind
+                            ? PR_STYLE[prKind].color
+                            : (set.type && set.type !== "normal") ? getSetTypeColor(set.type, colors.surface) : "rgba(0,0,0,0.05)",
                           width: scale(28),
                           height: scale(28),
                           borderRadius: scale(14),
                           justifyContent: "center",
                           alignItems: "center",
-                          borderWidth: (set.type && set.type !== "normal") ? 0 : 1,
+                          borderWidth: prKind || (set.type && set.type !== "normal") ? 0 : 1,
                           borderColor: colors.border,
                         }}
                       >
-                        <Text style={[styles.setText, { color: (set.type && set.type !== "normal") ? "#FFF" : colors.textPrimary }]}>
-                          {getSetTypeLabel(set.type, setIndex, exercise.sets)}
-                        </Text>
+                        <PopOnChange trigger={prKind}>
+                          {prKind ? (
+                            <Ionicons name={PR_STYLE[prKind].icon} size={scale(15)} color="#FFF" />
+                          ) : (
+                            <Text style={[styles.setText, { color: (set.type && set.type !== "normal") ? "#FFF" : colors.textPrimary }]}>
+                              {getSetTypeLabel(set.type, setIndex, exercise.sets)}
+                            </Text>
+                          )}
+                        </PopOnChange>
                       </GHTouchableOpacity>
-                      )}
+                        );
+                      })()}
                     </View>
 
                     <View style={styles.colPrev}>
@@ -394,17 +436,7 @@ export const ExerciseListItem = React.memo(
                     </View>
                   </View>
                 </Swipeable>
-                {prRecords?.[set.id] && set.completed && (
-                  <Animated.View
-                    entering={FadeInDown.duration(300)}
-                    style={{ flexDirection: "row", alignItems: "center", gap: scale(6), paddingLeft: scale(12), paddingTop: verticalScale(6) }}
-                  >
-                    <Ionicons name="trophy" size={scale(12)} color={GOLD} />
-                    <Text style={{ color: GOLD, fontSize: moderateScale(12), fontWeight: "800" }}>
-                      {t("activeWorkout.prShort")} · {prRecords[set.id]}
-                    </Text>
-                  </Animated.View>
-                )}
+                <PrCaptions records={set.completed ? prRecords?.[set.id] : undefined} />
               </View>
             );
           })}

@@ -30,53 +30,11 @@ import { PrimaryButton } from "./PrimaryButton";
 import { SetTypeSelectorModal } from "./SetTypeSelectorModal";
 import { ExerciseBreakdownList, MuscleLabel } from "./WorkoutBreakdown";
 import { ExerciseDetailsModal } from "./ExerciseDetailsModal";
+import { getSetTypeBackground, getSetTypeColor, getSetTypeLabel } from "../utils/setTypes";
 
 
-const getSetTypeLabel = (type: string, index: number, sets?: any[]) => {
-  if (type && type !== "normal") {
-    switch (type) {
-      case "warmup": return "W";
-      case "dropset": return "D";
-      case "topset": return "T";
-      case "backoff": return "B";
-    }
-  }
 
-  if (!sets) return (index + 1).toString();
 
-  let normalCount = 0;
-  for (let i = 0; i <= index; i++) {
-    const sType = sets[i]?.type;
-    if (!sType || sType === "normal") {
-      normalCount++;
-    }
-  }
-  return normalCount.toString();
-};
-
-const getSetTypeColor = (type: string, defaultColor: string) => {
-  switch (type) {
-    case "warmup": return "#F59E0B";
-    case "dropset": return "#3B82F6";
-    case "topset": return "#EF4444";
-    case "backoff": return "#10B981";
-    case "normal":
-    default:
-      return defaultColor;
-  }
-};
-
-const getSetTypeBackground = (type: string | undefined) => {
-  switch (type) {
-    case "warmup": return "rgba(245, 158, 11, 0.05)"; // Amber
-    case "dropset": return "rgba(59, 130, 246, 0.05)"; // Blue
-    case "topset": return "rgba(239, 68, 68, 0.05)"; // Red
-    case "backoff": return "rgba(16, 185, 129, 0.05)"; // Green
-    case "normal":
-    default:
-      return "rgba(255, 255, 255, 0.03)";
-  }
-};
 
 // Vive en su propio archivo; se re-exporta para no cambiar los imports existentes.
 export { ExerciseDetailsModal };

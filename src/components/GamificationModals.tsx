@@ -27,10 +27,11 @@ const SPARKS = 10;
 const SOUNDS = {
   streak: require("../../assets/sounds/racha.mp3"),
   achievement: require("../../assets/sounds/achievement.mp3"),
+  beep: require("../../assets/sounds/beep.mp3"),
 };
 
-/** Reproduce un sonido de celebración (racha, logro o récord). */
-export const playCelebrationSound = (kind: keyof typeof SOUNDS) => playOnce(SOUNDS[kind]);
+/** Reproduce un sonido de la app por el canal de medios (mismo volumen que la música). */
+export const playAppSound = (kind: keyof typeof SOUNDS) => playOnce(SOUNDS[kind]);
 
 /** Reproduce un sonido una vez y libera el reproductor al terminar. */
 const playOnce = async (source: number) => {

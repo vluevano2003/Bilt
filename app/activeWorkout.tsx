@@ -34,7 +34,7 @@ import { RestProgressBar } from "../src/components/RestProgressBar";
 import { useTheme } from "../src/context/ThemeContext";
 import { getStyles } from "../src/styles/ActiveWorkout.styles";
 import * as Haptics from "expo-haptics";
-import { playCelebrationSound } from "../src/components/GamificationModals";
+import { playAppSound } from "../src/components/GamificationModals";
 
 /**
  * Vista principal del entrenamiento activo. Muestra la lista de ejercicios, estadísticas en tiempo real, y maneja toda la lógica de interacción durante el entrenamiento
@@ -112,22 +112,32 @@ export default function ActiveWorkoutScreen() {
   // Copia de los números del resumen al cerrarlo: los datos se borran de inmediato
   // y la pantalla baja mostrando solo el resumen, sin parpadear a ceros ni al estado vacío.
   const [closingSummary, setClosingSummary] = useState<any>(null);
-  // Series que lograron récord en este entrenamiento (setId -> texto). Se muestran dentro de la fila.
-  const [prRecords, setPrRecords] = useState<Record<string, string>>({});
+  // Récords de este entrenamiento: setId -> textos de cada tipo que tiene esa serie.
+  // Solo queda en la mejor (la última) serie de cada tipo por ejercicio: un récord nuevo de peso
+  // le quita el de peso a la serie anterior, pero no el de volumen, y viceversa.
+  const [prRecords, setPrRecords] = useState<Record<string, { exId: string; weight?: string; volume?: string }>>({});
 
   // Al marcar una serie: primero se revisa si es récord personal, luego se completa como siempre.
   // Al desmarcarla, su récord se quita.
   const handleToggleCompletion = (exId: string, setId: string, defaultRest: number) => {
     const pr = checkPersonalRecord(exId, setId);
     setPrRecords((prev) => {
-      const next = { ...prev };
-      if (pr) next[setId] = pr.detail;
-      else delete next[setId];
+      const next: typeof prev = {};
+      for (const [id, r] of Object.entries(prev)) {
+        if (id === setId) continue;
+        const kept = { ...r };
+        if (pr && r.exId === exId) {
+          if (pr.weight) delete kept.weight;
+          if (pr.volume) delete kept.volume;
+        }
+        if (kept.weight || kept.volume) next[id] = kept;
+      }
+      if (pr) next[setId] = { exId, ...pr };
       return next;
     });
     if (pr) {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-      playCelebrationSound("streak");
+      playAppSound("streak");
     }
     toggleSetCompletion(exId, setId, defaultRest);
   };

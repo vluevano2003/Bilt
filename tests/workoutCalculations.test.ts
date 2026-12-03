@@ -13,6 +13,7 @@ import {
   isValidSet,
 } from "../src/utils/workoutCalculations.ts";
 import { authErrorKey } from "../src/utils/authErrors.ts";
+import { getSetTypeLabel } from "../src/utils/setTypes.ts";
 
 const close = (a: number, b: number, eps = 0.01) => assert.ok(Math.abs(a - b) < eps, `${a} ≈ ${b}`);
 
@@ -122,14 +123,18 @@ describe("buildExerciseHistory", () => {
 describe("detectPersonalRecord", () => {
   const history = { maxWeightConverted: 80, maxVolumeConverted: 800 }; // mejor: 80 kg, 80x10
   it("récord de peso si supera el máximo histórico", () => {
-    assert.equal(detectPersonalRecord({ weight: 85, reps: 3, weightUnit: "kg" }, history, [], "metric"), "weight");
+    assert.deepEqual(detectPersonalRecord({ weight: 85, reps: 3, weightUnit: "kg" }, history, [], "metric"), { weight: true, volume: false });
   });
   it("récord de volumen si no supera el peso pero sí peso × reps", () => {
-    assert.equal(detectPersonalRecord({ weight: 80, reps: 12, weightUnit: "kg" }, history, [], "metric"), "volume");
+    assert.deepEqual(detectPersonalRecord({ weight: 80, reps: 12, weightUnit: "kg" }, history, [], "metric"), { weight: false, volume: true });
   });
   it("no es récord si iguala o queda abajo", () => {
     assert.equal(detectPersonalRecord({ weight: 80, reps: 10, weightUnit: "kg" }, history, [], "metric"), null);
     assert.equal(detectPersonalRecord({ weight: 70, reps: 5, weightUnit: "kg" }, history, [], "metric"), null);
+  });
+  it("una serie puede romper ambos récords a la vez", () => {
+    // 90 kg > 80 kg y 90 × 10 = 900 > 800
+    assert.deepEqual(detectPersonalRecord({ weight: 90, reps: 10, weightUnit: "kg" }, history, [], "metric"), { weight: true, volume: true });
   });
   it("cuenta las series ya hechas en este entrenamiento", () => {
     const done = [{ weight: 90, reps: 2, weightUnit: "kg", completed: true }];
@@ -137,7 +142,7 @@ describe("detectPersonalRecord", () => {
   });
   it("convierte unidades (lb contra récord en kg)", () => {
     // 200 lb ≈ 90.7 kg > 80 kg
-    assert.equal(detectPersonalRecord({ weight: 200, reps: 1, weightUnit: "lbs" }, history, [], "metric"), "weight");
+    assert.deepEqual(detectPersonalRecord({ weight: 200, reps: 1, weightUnit: "lbs" }, history, [], "metric"), { weight: true, volume: false });
   });
   it("sin historial, sin reps o con barras no hay récord", () => {
     assert.equal(detectPersonalRecord({ weight: 100, reps: 5, weightUnit: "kg" }, null, [], "metric"), null);
@@ -171,5 +176,20 @@ describe("authErrorKey (errores de Supabase traducidos)", () => {
   it("cualquier otro error muestra el mensaje genérico, nunca el texto en inglés", () => {
     assert.equal(authErrorKey({ message: "duplicate key value violates unique constraint" }), "errors.unexpected");
     assert.equal(authErrorKey(null), "errors.unexpected");
+  });
+});
+
+describe("getSetTypeLabel", () => {
+  const sets = [{ type: "warmup" }, { type: "normal" }, {}, { type: "dropset" }, { type: "normal" }];
+  it("letra para series especiales", () => {
+    assert.equal(getSetTypeLabel("warmup", 0, sets), "W");
+    assert.equal(getSetTypeLabel("dropset", 3, sets), "D");
+    assert.equal(getSetTypeLabel("topset", 0), "T");
+    assert.equal(getSetTypeLabel("backoff", 0), "B");
+  });
+  it("las normales se numeran sin contar las especiales", () => {
+    assert.equal(getSetTypeLabel("normal", 1, sets), "1");
+    assert.equal(getSetTypeLabel(undefined, 2, sets), "2");
+    assert.equal(getSetTypeLabel("normal", 4, sets), "3");
   });
 });

@@ -4,6 +4,7 @@ import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { supabase } from "../config/supabase";
 import { useTheme } from "../context/ThemeContext";
+import { getSetTypeColor, getSetTypeLabel, isSpecialSetType } from "../utils/setTypes";
 import { moderateScale, scale, verticalScale } from "../utils/Responsive";
 
 /**
@@ -60,6 +61,18 @@ export const StatTiles = ({ stats }: { stats: Stat[] }) => {
           </Text>
         </View>
       ))}
+    </View>
+  );
+};
+
+/** Insignia de la serie: número o letra de su tipo (W, D, T, B) con su color, como en el entrenamiento. */
+const SetBadge = ({ set, index, sets }: { set: any; index: number; sets: any[] }) => {
+  const { colors } = useTheme();
+  const special = isSpecialSetType(set?.type);
+  const color = getSetTypeColor(set?.type, colors.border);
+  return (
+    <View style={[s.setBadge, { borderColor: color, backgroundColor: special ? color : "transparent" }]}>
+      <Text style={[s.setBadgeText, { color: special ? "#FFF" : colors.textPrimary }]}>{getSetTypeLabel(set?.type, index, sets)}</Text>
     </View>
   );
 };
@@ -137,6 +150,14 @@ export const ExerciseBreakdownList = ({
               )}
             </View>
 
+            {mode === "routine" && sets.length > 0 && (
+              <View style={s.badgeRow}>
+                {sets.map((set: any, setIdx: number) => (
+                  <SetBadge key={setIdx} set={set} index={setIdx} sets={sets} />
+                ))}
+              </View>
+            )}
+
             {mode === "history" && sets.length > 0 && (
               <View style={s.table}>
                 <View style={s.tableRow}>
@@ -154,9 +175,7 @@ export const ExerciseBreakdownList = ({
                     style={[s.tableRow, s.setRow, setIdx % 2 === 0 && { backgroundColor: colors.surfaceAlt }]}
                   >
                     <View style={s.colSet}>
-                      <View style={[s.setBadge, { borderColor: colors.border }]}>
-                        <Text style={[s.setBadgeText, { color: colors.textPrimary }]}>{setIdx + 1}</Text>
-                      </View>
+                      <SetBadge set={set} index={setIdx} sets={sets} />
                     </View>
                     <Text style={[s.td, s.colVal, { color: colors.textPrimary }]}>
                       {isCardio ? set.weight : formatLoad(set, t)}
@@ -226,5 +245,6 @@ const s = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
+  badgeRow: { flexDirection: "row", flexWrap: "wrap", gap: scale(6), marginTop: verticalScale(12), paddingLeft: scale(44) },
   setBadgeText: { fontSize: moderateScale(12), fontWeight: "800" },
 });

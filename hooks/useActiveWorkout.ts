@@ -431,22 +431,21 @@ export const useActiveWorkoutScreen = () => {
     const set: any = ex?.sets.find((s) => s.id === setId);
     if (!ex || !set || set.completed) return null;
 
-    const kind = detectPersonalRecord(
+    const records = detectPersonalRecord(
       set,
       getExerciseHistoryDetails(ex.exerciseDetails.id),
       ex.sets.filter((s) => s.id !== setId),
       measurementSystem,
       userWeightString,
     );
-    if (!kind) return null;
+    if (!records) return null;
 
     const unit = set.weightUnit === "lbs" ? "lb" : set.weightUnit === "bodyweight" ? "BW" : "kg";
     const weight = set.weightUnit === "bodyweight" ? (Number(set.weight) > 0 ? `BW +${set.weight}` : "BW") : `${set.weight} ${unit}`;
+    // Texto de cada récord que rompió la serie (puede ser uno o ambos).
     return {
-      exerciseName: t(`exercises.${ex.exerciseDetails.id}`),
-      detail: kind === "weight"
-        ? t("activeWorkout.prWeight", { value: weight })
-        : t("activeWorkout.prVolume", { value: `${weight} × ${set.reps}` }),
+      weight: records.weight ? t("activeWorkout.prWeight", { value: weight }) : undefined,
+      volume: records.volume ? t("activeWorkout.prVolume", { value: `${weight} × ${set.reps}` }) : undefined,
     };
   };
 

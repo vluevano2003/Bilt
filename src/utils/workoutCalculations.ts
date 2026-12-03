@@ -241,7 +241,7 @@ export const isStreakExpired = (lastWorkoutDate: string | null, now = new Date()
 };
 
 /**
- * ¿La serie que se acaba de completar es récord personal? Compara contra el historial y contra las
+ * ¿Qué récords personales rompe la serie que se acaba de completar (peso, volumen o ambos)? Compara contra el historial y contra las
  * series ya completadas en este entrenamiento (en el sistema de medida del usuario).
  * Solo kg/lbs/peso corporal; la primera vez que se hace un ejercicio no cuenta como récord.
  */
@@ -251,7 +251,7 @@ export const detectPersonalRecord = (
   sessionSets: { weight?: number | string; reps?: number | string; weightUnit?: string; completed?: boolean }[],
   measurementSystem: string,
   userWeight: number | string = 0,
-): "weight" | "volume" | null => {
+): { weight: boolean; volume: boolean } | null => {
   if (!history || !set.weightUnit || !["kg", "lbs", "bodyweight"].includes(set.weightUnit)) return null;
   const reps = Number(set.reps) || 0;
   if (reps <= 0) return null;
@@ -267,8 +267,8 @@ export const detectPersonalRecord = (
     bestVolume = Math.max(bestVolume, conv(s) * (Number(s.reps) || 0));
   }
 
+  // Una serie puede romper ambos récords a la vez (p. ej. más peso y más peso × reps).
   const w = conv(set);
-  if (w > bestWeight + 0.001) return "weight";
-  if (w * reps > bestVolume + 0.001) return "volume";
-  return null;
+  const result = { weight: w > bestWeight + 0.001, volume: w * reps > bestVolume + 0.001 };
+  return result.weight || result.volume ? result : null;
 };
