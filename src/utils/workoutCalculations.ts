@@ -139,11 +139,13 @@ export const buildExerciseHistory = (
     );
 
     if (pastExercise && pastExercise.sets && pastExercise.sets.length > 0) {
-      const completedSets = pastExercise.sets.filter(
-        (s: any) => (s.weight > 0 || s.reps > 0 || s.weightUnit === "bodyweight") && s.type !== "warmup"
+      const loggedSets = pastExercise.sets.filter(
+        (s: any) => s.weight > 0 || s.reps > 0 || s.weightUnit === "bodyweight"
       );
+      // Los calentamientos se muestran en la lista, pero no cuentan para récords ni gráfica.
+      const completedSets = loggedSets.filter((s: any) => s.type !== "warmup");
 
-      if (completedSets.length > 0) {
+      if (loggedSets.length > 0) {
         let sessionMaxWeight = 0;
 
         let inferredUnit = measurementSystem === "metric" ? "kg" : "lbs";
@@ -200,7 +202,7 @@ export const buildExerciseHistory = (
         sessions.push({
           date: session.completedAt,
           routineName: session.routineName,
-          sets: completedSets,
+          sets: loggedSets,
           maxWeight: sessionMaxWeight,
         });
       }
@@ -253,6 +255,8 @@ export const detectPersonalRecord = (
   userWeight: number | string = 0,
 ): { weight: boolean; volume: boolean } | null => {
   if (!history || !set.weightUnit || !["kg", "lbs", "bodyweight"].includes(set.weightUnit)) return null;
+  // Sin una marca previa con peso (p. ej. solo calentamientos) no hay récord que romper.
+  if (!history.maxWeightConverted && !history.maxVolumeConverted) return null;
   const reps = Number(set.reps) || 0;
   if (reps <= 0) return null;
 

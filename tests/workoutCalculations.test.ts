@@ -114,6 +114,30 @@ describe("buildExerciseHistory", () => {
     assert.equal(h.maxWeight, 70);
     assert.ok(new Date(h.recentSessions[0].date) > new Date(h.recentSessions[1].date));
   });
+  it("muestra calentamientos en la sesión pero no cuentan para el récord", () => {
+    const h = buildExerciseHistory(
+      [{ completedAt: "2026-11-10T10:00:00Z", exercises: [{ exerciseDetails: { id: "row" }, sets: [
+        { type: "warmup", weight: 200, weightUnit: "kg", reps: 5, completed: true },
+        { weight: 50, weightUnit: "kg", reps: 10, completed: true },
+      ] }] }],
+      "row", "metric",
+    );
+    assert.ok(h);
+    assert.equal(h.recentSessions[0].sets.length, 2);
+    assert.equal(h.maxWeight, 50);
+    assert.equal(h.maxVolumeConverted, 500);
+  });
+  it("una sesión solo de calentamiento aparece, pero no da récord a la siguiente serie", () => {
+    const h = buildExerciseHistory(
+      [{ completedAt: "2026-12-02T10:00:00Z", exercises: [{ exerciseDetails: { id: "row" }, sets: [
+        { type: "warmup", weight: 20, weightUnit: "kg", reps: 15, completed: true },
+      ] }] }],
+      "row", "metric",
+    );
+    assert.ok(h);
+    assert.equal(h.recentSessions[0].sets[0].type, "warmup");
+    assert.equal(detectPersonalRecord({ weight: 40, reps: 10, weightUnit: "kg" }, h, [], "metric"), null);
+  });
   it("devuelve null si nunca se hizo el ejercicio", () => {
     assert.equal(buildExerciseHistory(history, "deadlift", "metric"), null);
     assert.equal(buildExerciseHistory([], "bench", "metric"), null);

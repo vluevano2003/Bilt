@@ -7,6 +7,7 @@ import { useTheme } from "../context/ThemeContext";
 import { moderateScale, scale, verticalScale } from "../utils/Responsive";
 import { appLocale } from "../config/i18n";
 import Animated, { FadeIn, FadeInDown, useAnimatedStyle, useSharedValue, withDelay, withTiming, Easing } from "react-native-reanimated";
+import { getSetTypeColor, getSetTypeLabel, isSpecialSetType } from "../utils/setTypes";
 
 /** Barra de la gráfica que crece desde abajo, una tras otra. */
 const GrowBar = ({ percent, index, color, visible }: { percent: number; index: number; color: string; visible: boolean }) => {
@@ -104,7 +105,7 @@ export const ExerciseHistoryContent = ({ historyData }: { historyData: any }) =>
       let sessionMax = 0;
       session.sets.forEach((s: any) => {
         // Omite barras, placas y peso corporal para el gráfico de peso
-        if (s.weightUnit === "bars" || s.weightUnit === "plates" || s.weightUnit === "bodyweight") return;
+        if (s.type === "warmup" || s.weightUnit === "bars" || s.weightUnit === "plates" || s.weightUnit === "bodyweight") return;
         const normalized = getNormalizedWeight(s.weight, s.weightUnit, chartBaseUnit);
         if (normalized > sessionMax) sessionMax = normalized;
       });
@@ -228,7 +229,7 @@ export const ExerciseHistoryContent = ({ historyData }: { historyData: any }) =>
                 let sessionMaxNormalized = 0;
 
                 session.sets.forEach((s: any) => {
-                  if (s.weightUnit === "bars" || s.weightUnit === "plates" || s.weightUnit === "bodyweight") return;
+                  if (s.type === "warmup" || s.weightUnit === "bars" || s.weightUnit === "plates" || s.weightUnit === "bodyweight") return;
 
                   const normalized = getNormalizedWeight(s.weight, s.weightUnit, chartBaseUnit);
                   // Encontramos el máximo basado en el peso normalizado para asegurar una comparación precisa
@@ -333,8 +334,22 @@ export const ExerciseHistoryContent = ({ historyData }: { historyData: any }) =>
                       paddingRight: scale(12),
                     }}
                   >
-                    <View style={{ width: scale(20), height: scale(20), borderRadius: scale(10), borderWidth: 1.5, borderColor: colors.border, alignItems: "center", justifyContent: "center" }}>
-                      <Text style={{ fontSize: moderateScale(10), fontWeight: "800", color: colors.textPrimary }}>{sIdx + 1}</Text>
+                    {/* Insignia del tipo de serie (D, T, B) o su número, como en el entrenamiento */}
+                    <View
+                      style={{
+                        width: scale(20),
+                        height: scale(20),
+                        borderRadius: scale(10),
+                        borderWidth: 1.5,
+                        borderColor: getSetTypeColor(set.type, colors.border),
+                        backgroundColor: isSpecialSetType(set.type) ? getSetTypeColor(set.type, colors.border) : "transparent",
+                        alignItems: "center",
+                        justifyContent: "center",
+                      }}
+                    >
+                      <Text style={{ fontSize: moderateScale(10), fontWeight: "800", color: isSpecialSetType(set.type) ? "#FFF" : colors.textPrimary }}>
+                        {getSetTypeLabel(set.type, sIdx, session.sets)}
+                      </Text>
                     </View>
                     <Text style={{ fontSize: moderateScale(13), fontWeight: "700", color: colors.textPrimary, fontVariant: ["tabular-nums"] }}>
                       {formattedWeight} × {set.reps}
