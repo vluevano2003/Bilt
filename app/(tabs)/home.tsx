@@ -1,4 +1,4 @@
-import { AntDesign, Feather, FontAwesome } from "@expo/vector-icons";
+import { Feather, FontAwesome, FontAwesome5 } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import {
   Tabs,
@@ -7,9 +7,9 @@ import {
   useRouter,
 } from "expo-router";
 import React, { useCallback, useEffect, useRef, useState } from "react";
+import Animated, { FadeInDown } from "react-native-reanimated";
 import { useTranslation } from "react-i18next";
 import {
-  ActivityIndicator,
   Alert,
   BackHandler,
   FlatList,
@@ -43,6 +43,8 @@ import { useWeeklyPacks, WeeklyPack } from "../../hooks/useWeeklyPacks";
 import { ExerciseSelectorModal } from "../../src/components/ExerciseSelectorModal";
 import { FeedbackModal } from "../../src/components/FeedbackModal";
 import { NotificationModal } from "../../src/components/NotificationModal";
+import { StreakInfoModal } from "../../src/components/GamificationModals";
+import { ClayCard } from "../../src/components/ClayCard";
 import {
   CreatePackModal,
   PackDetailsModal,
@@ -54,6 +56,7 @@ import { useAuth } from "../../src/context/AuthContext";
 import { useTheme } from "../../src/context/ThemeContext";
 import { getHomeStyles } from "../../src/styles/Home.styles";
 import { getStyles as getRoutineStyles } from "../../src/styles/Routines.styles";
+import { HomeSkeleton } from "../../src/components/Skeleton";
 
 /**
  * Acciones del header para abrir feedback y notificaciones, mostrando un badge si hay nuevas notificaciones
@@ -66,8 +69,19 @@ const HeaderRightActions = ({
   hasNewNotifications,
   onOpenFeedback,
   onOpenNotifications,
+  currentStreak,
+  onOpenStreakInfo,
 }: any) => (
   <View style={styles.headerRightContainer}>
+    <TouchableOpacity 
+      onPress={onOpenStreakInfo}
+      style={{ flexDirection: 'row', alignItems: 'center', marginRight: scale(10), backgroundColor: colors.surface, paddingHorizontal: scale(8), paddingVertical: scale(4), borderRadius: scale(12), borderColor: colors.border, borderWidth: 1 }}
+    >
+      <FontAwesome5 name="fire" size={scale(14)} color={currentStreak > 0 ? "#f97316" : colors.textSecondary} />
+      <Text style={{ color: currentStreak > 0 ? "#f97316" : colors.textSecondary, fontWeight: "bold", fontSize: scale(12), marginLeft: scale(4) }}>
+        {currentStreak || 0}
+      </Text>
+    </TouchableOpacity>
     <TouchableOpacity onPress={onOpenFeedback}>
       <Feather
         name="message-square"
@@ -117,6 +131,7 @@ const DashboardHeader = ({
   routineStyles,
   username,
   totalWorkouts,
+  currentStreak,
   trainedDays,
   activeTab,
   setActiveTab,
@@ -148,7 +163,7 @@ const DashboardHeader = ({
         </Text>
       </View>
 
-      <View style={homeStyles.card}>
+      <ClayCard style={homeStyles.card}>
         <View style={homeStyles.weeklySummaryHeader}>
           <Feather
             name="bar-chart-2"
@@ -159,7 +174,7 @@ const DashboardHeader = ({
           <Text style={homeStyles.cardTitle}>{t("home.weeklySummary")}</Text>
         </View>
         <View style={homeStyles.statsRow}>
-          <View style={homeStyles.statBoxLeft}>
+          <View style={[homeStyles.statBoxLeft, { flex: 1, alignItems: "center", justifyContent: "center" }]}>
             <Text style={homeStyles.statNumber}>{totalWorkouts}</Text>
             <Text style={homeStyles.statLabelSmall}>{t("home.workouts")}</Text>
           </View>
@@ -200,7 +215,7 @@ const DashboardHeader = ({
             </View>
           </View>
         </View>
-      </View>
+      </ClayCard>
 
       <View style={routineStyles.tabsContainer}>
         <TouchableOpacity
@@ -248,13 +263,13 @@ const DashboardHeader = ({
               activeTab === "saved" && routineStyles.activeTabText,
             ]}
           >
-            {t("routines.savedRoutines")}
+            {t("routines.savedRoutines", { defaultValue: "Guardados" })}
           </Text>
         </TouchableOpacity>
       </View>
 
       {activeTab === "own" && (
-        <View style={{ marginTop: verticalScale(15), paddingHorizontal: scale(5) }}>
+        <View style={{ marginTop: verticalScale(10), paddingHorizontal: scale(5) }}>
           <View
             style={{
               flexDirection: "row",
@@ -310,12 +325,12 @@ const DashboardHeader = ({
               </Text>
             </View>
           </View>
-          <View style={{ height: 1, backgroundColor: colors.border, marginTop: verticalScale(15) }} />
+          <View style={{ height: 1, backgroundColor: colors.border, marginTop: verticalScale(10) }} />
         </View>
       )}
 
       {activeTab === "packs" && (
-        <View style={{ marginTop: verticalScale(15), paddingHorizontal: scale(5) }}>
+        <View style={{ marginTop: verticalScale(10), paddingHorizontal: scale(5) }}>
           <View
             style={{
               flexDirection: "row",
@@ -368,7 +383,7 @@ const DashboardHeader = ({
               </Text>
             </View>
           </View>
-          <View style={{ height: 1, backgroundColor: colors.border, marginTop: verticalScale(15) }} />
+          <View style={{ height: 1, backgroundColor: colors.border, marginTop: verticalScale(10) }} />
         </View>
       )}
     </View>
@@ -423,7 +438,7 @@ export default function HomeScreen() {
     }, [t]),
   );
 
-  const { isPrivate, username } = useProfile();
+  const { username, currentStreak, refetchData: refetchProfile } = useProfile();
 
   const {
     loading: notificationsLoading,
@@ -431,6 +446,7 @@ export default function HomeScreen() {
     history,
     handleRequest,
     refetch: refetchNotifications,
+    markAllRead,
   } = useNotifications();
 
   const { userHistory, isLoadingActivity, refetchActivity } = useUserActivity(user?.id);
@@ -438,6 +454,7 @@ export default function HomeScreen() {
   const [notificationsVisible, setNotificationsVisible] = useState(false);
   const [feedbackModalVisible, setFeedbackModalVisible] = useState(false);
   const [hasNewNotifications, setHasNewNotifications] = useState(false);
+  const [streakInfoVisible, setStreakInfoVisible] = useState(false);
 
   const lastHistoryId = useRef<string | null>(null);
   const lastRequestsCount = useRef<number>(0);
@@ -469,10 +486,12 @@ export default function HomeScreen() {
   useEffect(() => {
     if (!isInitialized) return;
 
-    const currentHistoryId = history.length > 0 ? history[0].id : null;
+    // id + fecha: un like agrupado actualiza la misma notificación, así también cuenta como nueva.
+    const currentHistoryId = history.length > 0 ? `${history[0].id}:${history[0].createdAt}` : null;
     const currentRequestsCount = requests.length;
 
     if (notificationsVisible) {
+      markAllRead();
       lastHistoryId.current = currentHistoryId;
       lastRequestsCount.current = currentRequestsCount;
       setHasNewNotifications(false);
@@ -511,6 +530,7 @@ export default function HomeScreen() {
     saveRoutine,
     deleteRoutine,
     refetchRoutines,
+    refetchExercises,
   } = useRoutines();
   const { startWorkout, activeRoutine } = useActiveWorkout();
   const editor = useRoutineEditor(saveRoutine, exercisesDb);
@@ -539,16 +559,18 @@ export default function HomeScreen() {
       refetchRoutines && refetchRoutines(),
       refetchPacks && refetchPacks(),
       refetchActivity && refetchActivity(),
+      refetchProfile && refetchProfile(),
+      refetchExercises && refetchExercises(),
     ]);
     setRefreshing(false);
-  }, [refetchRoutines, refetchPacks, refetchActivity]);
+  }, [refetchRoutines, refetchPacks, refetchActivity, refetchProfile, refetchExercises]);
 
   // Si la pantalla se abre con el parámetro openNotifications=true, se abre automáticamente el modal de notificaciones para mostrar las nuevas notificaciones al usuario. Esto permite redirigir al usuario directamente a las notificaciones desde otras partes de la app o desde una notificación push.
   useEffect(() => {
     if (params.openNotifications === "true") setNotificationsVisible(true);
   }, [params.openNotifications]);
 
-  const totalWorkouts = userHistory?.length || 0;
+  const totalWorkouts = userHistory ? new Set(userHistory.map((s: any) => new Date(s.completedAt).toDateString())).size : 0;
 
   /**
    * Maneja el inicio de un entrenamiento al presionar el botón "Iniciar" en una rutina. Si ya hay un entrenamiento activo que no es la rutina seleccionada, muestra una alerta. Si no hay entrenamiento activo o es la misma rutina, inicia el entrenamiento y navega a la pantalla de entrenamiento activo.
@@ -608,11 +630,7 @@ export default function HomeScreen() {
   }, [userHistory]);
 
   if (isLoading || isLoadingPacks || isLoadingActivity) {
-    return (
-      <View style={homeStyles.centeredContainer}>
-        <ActivityIndicator size="large" color={colors.primary} />
-      </View>
-    );
+    return <HomeSkeleton />;
   }
 
   /**
@@ -639,6 +657,10 @@ export default function HomeScreen() {
                 refetchNotifications();
                 setNotificationsVisible(true);
               }}
+              currentStreak={currentStreak}
+              onOpenStreakInfo={() => {
+                setStreakInfoVisible(true);
+              }}
             />
           ),
         }}
@@ -649,8 +671,8 @@ export default function HomeScreen() {
           <RefreshControl
             refreshing={refreshing}
             onRefresh={onRefresh}
-            colors={[colors.primary]}
-            tintColor={colors.primary}
+            colors={[colors.textSecondary]}
+            tintColor={colors.textSecondary}
           />
         }
         ListHeaderComponent={
@@ -662,6 +684,7 @@ export default function HomeScreen() {
             routineStyles={routineStyles}
             username={username}
             totalWorkouts={totalWorkouts}
+            currentStreak={currentStreak}
             trainedDays={getTrainingDaysThisWeek()}
             activeTab={activeTab}
             setActiveTab={setActiveTab}
@@ -732,7 +755,7 @@ export default function HomeScreen() {
           if (activeTab === "packs") {
             const packItem = item as WeeklyPack;
             cardContent = (
-              <TouchableOpacity
+              <ClayCard
                 style={routineStyles.routineCard}
                 activeOpacity={0.8}
                 onPress={() => {
@@ -753,7 +776,7 @@ export default function HomeScreen() {
                     <FontAwesome
                       name="bookmark"
                       size={moderateScale(12)}
-                      color={colors.primary}
+                      color={colors.textSecondary}
                       style={homeStyles.bookmarkIcon}
                     />
                     <Text style={homeStyles.creatorText}>
@@ -772,7 +795,7 @@ export default function HomeScreen() {
                   <Feather
                     name="list"
                     size={moderateScale(14)}
-                    color={colors.primary}
+                    color={colors.textSecondary}
                     style={homeStyles.packRoutinesIcon}
                   />
                   <Text style={homeStyles.packRoutinesText}>
@@ -780,7 +803,7 @@ export default function HomeScreen() {
                     {t("weeklyPacks.routinesCount")}
                   </Text>
                 </View>
-              </TouchableOpacity>
+              </ClayCard>
             );
           } else {
             const routineItem = item as any;
@@ -790,14 +813,16 @@ export default function HomeScreen() {
                 .join(", ") || t("routines.noExercises");
 
             cardContent = (
-              <View style={routineStyles.routineCard}>
+              <ClayCard style={routineStyles.routineCard}>
                 <TouchableOpacity
                   activeOpacity={0.7}
                   onPress={() => {
-                    routineItem.originalCreatorId
-                      ? (setSelectedReadonlyRoutine(routineItem),
-                        setDetailsModalVisible(true))
-                      : editor.openRoutineModal(routineItem);
+                    if (routineItem.originalCreatorId) {
+                      setSelectedReadonlyRoutine(routineItem);
+                      setDetailsModalVisible(true);
+                    } else {
+                      editor.openRoutineModal(routineItem);
+                    }
                   }}
                 >
                   <View style={routineStyles.cardHeader}>
@@ -815,7 +840,7 @@ export default function HomeScreen() {
                       <FontAwesome
                         name="bookmark"
                         size={moderateScale(12)}
-                        color={colors.primary}
+                        color={colors.textSecondary}
                         style={homeStyles.bookmarkIcon}
                       />
                       <Text style={homeStyles.creatorText}>
@@ -837,12 +862,13 @@ export default function HomeScreen() {
                     {t("routines.startWorkout")}
                   </Text>
                 </TouchableOpacity>
-              </View>
+              </ClayCard>
             );
           }
 
           return (
-            <>
+            // Entrada escalonada; el delay se limita para que listas largas no esperen.
+            <Animated.View entering={FadeInDown.delay(Math.min(index, 8) * 60).duration(260)}>
               {cardContent}
               {showAd && (
                 <View
@@ -858,7 +884,7 @@ export default function HomeScreen() {
                       marginBottom: verticalScale(5),
                     }}
                   >
-                    Publicidad
+                    {t("social.advertisement")}
                   </Text>
                   <BannerAd
                     unitId={
@@ -871,7 +897,7 @@ export default function HomeScreen() {
                   />
                 </View>
               )}
-            </>
+            </Animated.View>
           );
         }}
       />
@@ -955,6 +981,8 @@ export default function HomeScreen() {
         toggleExerciseSelection={editor.toggleExerciseSelection}
         onConfirm={editor.confirmSelectedExercises}
       />
+
+      <StreakInfoModal visible={streakInfoVisible} onClose={() => setStreakInfoVisible(false)} />
     </View>
   );
 }

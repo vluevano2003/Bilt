@@ -2,12 +2,10 @@ import {
   AntDesign,
   Feather,
   FontAwesome,
-  FontAwesome5,
 } from "@expo/vector-icons";
 import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
-  Image,
   KeyboardAvoidingView,
   Modal,
   Platform,
@@ -21,267 +19,25 @@ import DraggableFlatList, {
   RenderItemParams,
   ScaleDecorator,
 } from "react-native-draggable-flatlist";
-import { Swipeable, TouchableOpacity as GHTouchableOpacity } from "react-native-gesture-handler";
-
-import { GestureHandlerRootView } from "react-native-gesture-handler";
+import { GestureHandlerRootView, Swipeable, TouchableOpacity as GHTouchableOpacity } from "react-native-gesture-handler";
+import { ClayCard } from "./ClayCard";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTheme } from "../context/ThemeContext";
 import { getStyles } from "../styles/Routines.styles";
 import { moderateScale, scale, verticalScale } from "../utils/Responsive";
 import { CustomInput } from "./CustomInput";
 import { PrimaryButton } from "./PrimaryButton";
-import { SecondaryButton } from "./SecondaryButton";
 import { SetTypeSelectorModal } from "./SetTypeSelectorModal";
+import { ExerciseBreakdownList, MuscleLabel } from "./WorkoutBreakdown";
+import { ExerciseDetailsModal } from "./ExerciseDetailsModal";
+import { getSetTypeBackground, getSetTypeColor, getSetTypeLabel } from "../utils/setTypes";
 
-const cycleSetType = (currentType: string) => {
-  switch (currentType) {
-    case "normal": return "warmup";
-    case "warmup": return "dropset";
-    case "dropset": return "topset";
-    case "topset": return "backoff";
-    case "backoff": return "normal";
-    default: return "normal";
-  }
-};
 
-const getSetTypeLabel = (type: string, index: number, sets?: any[]) => {
-  if (type && type !== "normal") {
-    switch (type) {
-      case "warmup": return "W";
-      case "dropset": return "D";
-      case "topset": return "T";
-      case "backoff": return "B";
-    }
-  }
 
-  if (!sets) return (index + 1).toString();
 
-  let normalCount = 0;
-  for (let i = 0; i <= index; i++) {
-    const sType = sets[i]?.type;
-    if (!sType || sType === "normal") {
-      normalCount++;
-    }
-  }
-  return normalCount.toString();
-};
 
-const getSetTypeColor = (type: string, defaultColor: string) => {
-  switch (type) {
-    case "warmup": return "#F59E0B";
-    case "dropset": return "#3B82F6";
-    case "topset": return "#EF4444";
-    case "backoff": return "#10B981";
-    case "normal":
-    default:
-      return defaultColor;
-  }
-};
-
-const getSetTypeBackground = (type: string | undefined) => {
-  switch (type) {
-    case "warmup": return "rgba(245, 158, 11, 0.05)"; // Amber
-    case "dropset": return "rgba(59, 130, 246, 0.05)"; // Blue
-    case "topset": return "rgba(239, 68, 68, 0.05)"; // Red
-    case "backoff": return "rgba(16, 185, 129, 0.05)"; // Green
-    case "normal":
-    default:
-      return "rgba(0,0,0,0.02)";
-  }
-};
-
-/**
- * Modal para mostrar los detalles de un ejercicio, con imagen (si existe), descripción y músculos trabajados, y opción a cerrar el modal
- * @param param0
- * @returns
- */
-export const ExerciseDetailsModal = ({ visible, onClose, exercise }: any) => {
-  const { t } = useTranslation();
-  const { colors } = useTheme();
-  const styles = getStyles(colors);
-  const insets = useSafeAreaInsets();
-
-  if (!exercise) return null;
-
-  const name = t(`exercises.${exercise.id}`);
-  const description = t(`exerciseDetails.${exercise.id}.description`, {
-    defaultValue: t("routines.noExercises"),
-  });
-  const submuscles = t(`exerciseDetails.${exercise.id}.submuscles`, {
-    defaultValue: t("routines.unspecifiedSubmuscles"),
-  });
-
-  return (
-    <Modal
-      visible={visible}
-      animationType="fade"
-      transparent={true}
-      onRequestClose={onClose}
-    >
-      <View style={styles.modalOverlayCentered}>
-        <View
-          style={[
-            styles.modalContentCentered,
-            {
-              paddingHorizontal: 0,
-              paddingBottom: 0,
-              paddingTop: verticalScale(25),
-              maxHeight: "80%",
-            },
-          ]}
-        >
-          <View style={[styles.modalHeader, { paddingHorizontal: scale(25) }]}>
-            <Text style={[styles.modalTitle, { flex: 1 }]} numberOfLines={2}>
-              {name}
-            </Text>
-            <TouchableOpacity onPress={onClose} style={{ padding: scale(5) }}>
-              <AntDesign
-                name="close"
-                size={scale(24)}
-                color={colors.textPrimary}
-              />
-            </TouchableOpacity>
-          </View>
-
-          <ScrollView
-            style={{ flexShrink: 1 }}
-            showsVerticalScrollIndicator={true}
-            contentContainerStyle={{
-              paddingHorizontal: scale(25),
-              paddingBottom: Math.max(
-                verticalScale(80),
-                insets.bottom + verticalScale(40),
-              ),
-            }}
-          >
-            {exercise.imageUrl ? (
-              <Image
-                source={{ uri: exercise.imageUrl }}
-                style={{
-                  width: "100%",
-                  height: verticalScale(200),
-                  borderRadius: scale(15),
-                  marginBottom: verticalScale(25),
-                  borderWidth: 1,
-                  borderColor: colors.border,
-                }}
-                resizeMode="cover"
-              />
-            ) : (
-              <View
-                style={{
-                  width: "100%",
-                  height: verticalScale(200),
-                  backgroundColor: colors.surface,
-                  borderRadius: scale(15),
-                  justifyContent: "center",
-                  alignItems: "center",
-                  marginBottom: verticalScale(25),
-                  borderWidth: 1,
-                  borderColor: colors.border,
-                }}
-              >
-                <FontAwesome5
-                  name="image"
-                  size={scale(40)}
-                  color={colors.textSecondary}
-                />
-                <Text
-                  style={{
-                    color: colors.textSecondary,
-                    marginTop: verticalScale(10),
-                    fontSize: moderateScale(12),
-                  }}
-                >
-                  {t("routines.animationComingSoon")}
-                </Text>
-              </View>
-            )}
-
-            <View style={{ marginBottom: verticalScale(20) }}>
-              <Text
-                style={{
-                  color: colors.textPrimary,
-                  fontSize: moderateScale(18),
-                  fontWeight: "bold",
-                  marginBottom: verticalScale(10),
-                }}
-              >
-                {t("activeWorkout.musclesWorked")}
-              </Text>
-              <View
-                style={{
-                  flexDirection: "row",
-                  alignItems: "center",
-                  flexWrap: "wrap",
-                  gap: scale(10),
-                }}
-              >
-                <View
-                  style={{
-                    backgroundColor: "rgba(234, 88, 12, 0.1)",
-                    paddingHorizontal: scale(12),
-                    paddingVertical: verticalScale(6),
-                    borderRadius: scale(20),
-                    borderWidth: 1,
-                    borderColor: colors.primary,
-                  }}
-                >
-                  <Text
-                    style={{
-                      color: colors.primary,
-                      fontWeight: "bold",
-                      fontSize: moderateScale(12),
-                    }}
-                  >
-                    {t("routines.synergists")}
-                  </Text>
-                </View>
-                <Text
-                  style={{
-                    color: colors.textSecondary,
-                    fontSize: moderateScale(14),
-                    flexShrink: 1,
-                  }}
-                >
-                  {submuscles}
-                </Text>
-              </View>
-            </View>
-
-            <View>
-              <Text
-                style={{
-                  color: colors.textPrimary,
-                  fontSize: moderateScale(18),
-                  fontWeight: "bold",
-                  marginBottom: verticalScale(10),
-                }}
-              >
-                {t("routines.instructions")}
-              </Text>
-              {description
-                ? description.split("\n").map((paragraph, index) => (
-                    <Text
-                      key={index}
-                      style={{
-                        color: colors.textSecondary,
-                        fontSize: moderateScale(15),
-                        lineHeight: moderateScale(24),
-                        marginBottom: verticalScale(12),
-                      }}
-                    >
-                      {paragraph}
-                    </Text>
-                  ))
-                : null}
-            </View>
-          </ScrollView>
-        </View>
-      </View>
-    </Modal>
-  );
-};
+// Vive en su propio archivo; se re-exporta para no cambiar los imports existentes.
+export { ExerciseDetailsModal };
 
 /**
  * Modal para crear un nuevo pack semanal, con campos para nombre y descripción, listado de rutinas propias para seleccionar (hasta 6) y botón para guardar el pack
@@ -488,7 +244,7 @@ export const CreatePackModal = ({
                         <Feather
                           name="plus-circle"
                           size={scale(20)}
-                          color={colors.primary}
+                          color={colors.textPrimary}
                           style={{ marginRight: scale(15) }}
                         />
                         <Text
@@ -519,7 +275,7 @@ export const CreatePackModal = ({
                       </Text>
                       <Text
                         style={{
-                          color: colors.primary,
+                          color: colors.textSecondary,
                           fontWeight: "bold",
                           fontSize: moderateScale(12),
                         }}
@@ -624,7 +380,7 @@ export const PackDetailsModal = ({
                 <Feather
                   name="edit-2"
                   size={scale(20)}
-                  color={colors.primary}
+                  color={colors.textPrimary}
                 />
               </TouchableOpacity>
             )}
@@ -670,12 +426,13 @@ export const PackDetailsModal = ({
                   ?.map((ex: any) => t(`exercises.${ex.exerciseDetails.id}`))
                   .join(", ") || t("routines.noExercises");
               return (
-                <View
+                <ClayCard
                   key={routine.id + idx}
                   style={[
                     styles.routineCard,
                     { padding: scale(15), marginBottom: verticalScale(15) },
                   ]}
+                  color={colors.surface}
                 >
                   <View style={styles.cardHeader}>
                     <Text style={styles.routineName}>
@@ -685,15 +442,16 @@ export const PackDetailsModal = ({
                   <Text style={styles.exercisePreview} numberOfLines={2}>
                     {exercisesPreview}
                   </Text>
-                  <TouchableOpacity
+                  <ClayCard
                     style={styles.startRoutineButton}
+                    color={colors.primary}
                     onPress={() => startWorkoutAndClose(routine)}
                   >
                     <Text style={styles.startRoutineText}>
                       {t("routines.startWorkout")}
                     </Text>
-                  </TouchableOpacity>
-                </View>
+                  </ClayCard>
+                </ClayCard>
               );
             })}
             <TouchableOpacity
@@ -793,52 +551,11 @@ export const ReadonlyRoutineModal = ({
                 ),
               }}
             >
-              <Text style={[styles.label, { marginBottom: verticalScale(10) }]}>
-                {t("routines.exercises")}:
-              </Text>
-              {routine.exercises?.map((exercise: any, index: number) => {
-                return (
-                  <View
-                    key={index}
-                    style={{
-                      marginBottom: verticalScale(15),
-                      paddingLeft: scale(10),
-                    }}
-                  >
-                    <TouchableOpacity
-                      onPress={() =>
-                        setDetailsExercise(exercise.exerciseDetails)
-                      }
-                    >
-                      <Text
-                        style={{
-                          color: colors.primary,
-                          fontSize: moderateScale(16),
-                          fontWeight: "bold",
-                          marginBottom: verticalScale(5),
-                        }}
-                      >
-                        • {t(`exercises.${exercise.exerciseDetails?.id}`)}
-                      </Text>
-                    </TouchableOpacity>
-
-                    {exercise.sets && exercise.sets.length > 0 && (
-                      <Text
-                        style={{
-                          color: colors.textSecondary,
-                          marginLeft: scale(15),
-                          fontSize: moderateScale(14),
-                        }}
-                      >
-                        {t("routines.n_sets", {
-                          count: exercise.sets.length,
-                          defaultValue: `${exercise.sets.length} Series`,
-                        })}
-                      </Text>
-                    )}
-                  </View>
-                );
-              })}
+              <ExerciseBreakdownList
+                exercises={routine.exercises}
+                mode="routine"
+                onPressExercise={setDetailsExercise}
+              />
               {(!routine.exercises || routine.exercises.length === 0) && (
                 <Text style={{ color: colors.textSecondary }}>
                   {t("routines.noExercises")}
@@ -968,15 +685,15 @@ export const RoutineEditorModal = ({ editor, isSaving, handleDelete }: any) => {
                   />
                 </Text>
               </TouchableOpacity>
-              <Text
+              <MuscleLabel
+                id={routineEx.exerciseDetails.id}
+                fallback={routineEx.exerciseDetails.muscleGroup}
                 style={{
                   color: colors.textSecondary,
                   fontSize: moderateScale(13),
                   marginTop: verticalScale(4),
                 }}
-              >
-                {t(`muscles.${routineEx.exerciseDetails.muscleGroup}`)}
-              </Text>
+              />
             </View>
             <View style={{ flexDirection: "row", alignItems: "center" }}>
               <TouchableOpacity
@@ -1081,10 +798,10 @@ export const RoutineEditorModal = ({ editor, isSaving, handleDelete }: any) => {
             <Feather
               name="plus"
               size={scale(16)}
-              color={colors.primary}
+              color={colors.textPrimary}
               style={{ marginRight: scale(5) }}
             />
-            <Text style={{ color: colors.primary, fontWeight: "bold" }}>
+            <Text style={{ color: colors.textPrimary, fontWeight: "bold" }}>
               {t("routines.addSet")}
             </Text>
           </TouchableOpacity>
@@ -1188,10 +905,10 @@ export const RoutineEditorModal = ({ editor, isSaving, handleDelete }: any) => {
                           alignItems: "center",
                           justifyContent: "center",
                           paddingVertical: verticalScale(12),
-                          backgroundColor: "rgba(234, 88, 12, 0.1)",
+                          backgroundColor: "transparent",
                           borderRadius: scale(8),
                           borderWidth: 1,
-                          borderColor: colors.primary,
+                          borderColor: colors.border,
                           borderStyle: "dashed",
                           marginBottom: verticalScale(20),
                           marginTop: verticalScale(10),
@@ -1201,12 +918,12 @@ export const RoutineEditorModal = ({ editor, isSaving, handleDelete }: any) => {
                         <Feather
                           name="plus"
                           size={scale(20)}
-                          color={colors.primary}
+                          color={colors.textPrimary}
                           style={{ marginRight: scale(8) }}
                         />
                         <Text
                           style={{
-                            color: colors.primary,
+                            color: colors.textPrimary,
                             fontWeight: "bold",
                             fontSize: moderateScale(16),
                           }}
@@ -1226,7 +943,7 @@ export const RoutineEditorModal = ({ editor, isSaving, handleDelete }: any) => {
                             />
                           </View>
                         )}
-                        <View style={{ flex: 2 }}>
+                        <View style={{ flex: 1 }}>
                           <PrimaryButton
                             title={t("routines.save")}
                             onPress={editor.handleSaveRoutine}

@@ -61,7 +61,7 @@ export const getHomeStyles = (colors: any) =>
       fontSize: moderateScale(26),
       fontWeight: "900",
       letterSpacing: scale(-0.5),
-      color: colors.primary,
+      color: colors.textPrimary,
     },
     usernameText: {
       fontSize: moderateScale(26),
@@ -72,17 +72,8 @@ export const getHomeStyles = (colors: any) =>
 
     //Tarjetas de resumen semanal
     card: {
-      backgroundColor: colors.surface,
       padding: scale(20),
-      borderRadius: scale(15),
-      borderWidth: 1,
-      borderColor: colors.border,
-      shadowColor: "#000",
-      shadowOffset: { width: 0, height: 2 },
-      shadowOpacity: 0.1,
-      shadowRadius: 4,
-      elevation: 2,
-      marginBottom: verticalScale(25),
+      marginBottom: verticalScale(15),
     },
     weeklySummaryHeader: {
       flexDirection: "row",
@@ -118,7 +109,7 @@ export const getHomeStyles = (colors: any) =>
       backgroundColor: colors.border,
     },
     statNumber: {
-      color: colors.primary,
+      color: colors.textPrimary,
       fontSize: moderateScale(26),
       fontWeight: "900",
       textAlign: "center",
@@ -215,7 +206,7 @@ export const getHomeStyles = (colors: any) =>
     title: {
       fontSize: moderateScale(28),
       fontWeight: "900",
-      color: colors.primary,
+      color: colors.textPrimary,
       letterSpacing: scale(-0.5),
     },
     subtitle: {
@@ -234,7 +225,7 @@ export const getHomeStyles = (colors: any) =>
       alignItems: "center",
       justifyContent: "center",
       marginTop: verticalScale(25),
-      shadowColor: colors.primary,
+      shadowColor: "#000",
       shadowOffset: { width: 0, height: verticalScale(4) },
       shadowOpacity: 0.3,
       shadowRadius: scale(5),
@@ -261,7 +252,7 @@ export const getHomeStyles = (colors: any) =>
     },
     creatorText: {
       fontSize: moderateScale(11),
-      color: colors.primary,
+      color: colors.textSecondary,
       fontWeight: "bold",
     },
     packDescription: {
@@ -277,7 +268,7 @@ export const getHomeStyles = (colors: any) =>
       marginRight: scale(6),
     },
     packRoutinesText: {
-      color: colors.primary,
+      color: colors.textSecondary,
       fontWeight: "bold",
       fontSize: moderateScale(13),
     },

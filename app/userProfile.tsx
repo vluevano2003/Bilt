@@ -1,9 +1,8 @@
-import { AntDesign, Feather, FontAwesome } from "@expo/vector-icons";
+import { AntDesign, Feather, FontAwesome, FontAwesome5 } from "@expo/vector-icons";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import React, { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
-  ActivityIndicator,
   Alert,
   BackHandler,
   KeyboardAvoidingView,
@@ -21,6 +20,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { moderateScale, scale, verticalScale } from "../src/utils/Responsive";
 
 import { SocialUser, useProfile } from "../hooks/useProfile";
+import { useAchievements, ACHIEVEMENTS_LIST } from "../hooks/useAchievements";
 import { useProfileActions } from "../hooks/useProfileActions";
 import { useUserActivity } from "../hooks/useUserActivity";
 import { WeeklyPack } from "../hooks/useWeeklyPacks";
@@ -35,6 +35,7 @@ import {
   TopNavigationBar,
   UserInfoCard,
 } from "../src/components/UserProfileUI";
+import { ClayCard } from "../src/components/ClayCard";
 import { useTheme } from "../src/context/ThemeContext";
 import { getStyles } from "../src/styles/Profile.styles";
 import { shareProfile } from "../src/utils/shareHelpers";
@@ -42,6 +43,8 @@ import {
   calculateSessionVolume,
   formatDuration,
 } from "../src/utils/workoutCalculations";
+import { appLocale } from "../src/config/i18n";
+import { ListSkeleton, ProfileSkeleton } from "../src/components/Skeleton";
 
 /**
  * Pantalla de perfil de usuario. Muestra la información del usuario, sus rutinas, historial y packs semanales.
@@ -65,7 +68,7 @@ export default function UserProfileScreen() {
   const [optionsModalVisible, setOptionsModalVisible] = useState(false);
   const [reportModalVisible, setReportModalVisible] = useState(false);
   const [reportReason, setReportReason] = useState("");
-  const [activeTab, setActiveTab] = useState<"routines" | "history" | "packs">(
+  const [activeTab, setActiveTab] = useState<"routines" | "history" | "packs" | "achievements">(
     "routines",
   );
   const [socialModalVisible, setSocialModalVisible] = useState(false);
@@ -83,6 +86,8 @@ export default function UserProfileScreen() {
   const [selectedPack, setSelectedPack] = useState<WeeklyPack | null>(null);
   const [historyLimit, setHistoryLimit] = useState(10);
   const [refreshing, setRefreshing] = useState(false);
+  
+  const { achievements, loading: achievementsLoading } = useAchievements(profileId);
 
   // Maneja el botón de retroceso en Android para cerrar modales o volver a la pantalla anterior
   useEffect(() => {
@@ -115,7 +120,7 @@ export default function UserProfileScreen() {
     setRefreshing(true);
     try {
       await new Promise((resolve) => setTimeout(resolve, 1500));
-    } catch (error) {
+    } catch {
     } finally {
       setRefreshing(false);
     }
@@ -209,11 +214,7 @@ export default function UserProfileScreen() {
 
   // Muestra un indicador de carga mientras se obtiene la información del perfil.
   if (profile.isLoading) {
-    return (
-      <View style={[styles.container, { justifyContent: "center" }]}>
-        <ActivityIndicator size="large" color={colors.primary} />
-      </View>
-    );
+    return <ProfileSkeleton />;
   }
 
   const isProfileNotFound = !profile.isLoading && !profile.username;
@@ -283,8 +284,8 @@ export default function UserProfileScreen() {
           <RefreshControl
             refreshing={refreshing}
             onRefresh={onRefresh}
-            colors={[colors.primary]}
-            tintColor={colors.primary}
+            colors={[colors.textSecondary]}
+            tintColor={colors.textSecondary}
           />
         }
       >
@@ -334,11 +335,11 @@ export default function UserProfileScreen() {
 
                   <View style={{ paddingHorizontal: scale(20) }}>
                     {isLoadingActivity ? (
-                      <ActivityIndicator size="small" color={colors.primary} />
+                      <ListSkeleton count={2} />
                     ) : activeTab === "routines" ? (
                       displayedUserRoutines.length > 0 ? (
                         displayedUserRoutines.map((routine: any) => (
-                          <View key={routine.id} style={styles.routineCard}>
+                          <ClayCard key={routine.id} style={styles.routineCard}>
                             <TouchableOpacity
                               style={styles.routineInfo}
                               onPress={() => {
@@ -368,10 +369,10 @@ export default function UserProfileScreen() {
                                     : "bookmark-o"
                                 }
                                 size={moderateScale(22)}
-                                color={colors.primary}
+                                color={colors.textPrimary}
                               />
                             </TouchableOpacity>
-                          </View>
+                          </ClayCard>
                         ))
                       ) : (
                         <Text style={styles.emptyHistoryText}>
@@ -381,7 +382,7 @@ export default function UserProfileScreen() {
                     ) : activeTab === "packs" ? (
                       displayedUserPacks.length > 0 ? (
                         displayedUserPacks.map((pack: any) => (
-                          <TouchableOpacity
+                          <ClayCard
                             key={pack.id}
                             style={styles.routineCard}
                             onPress={() => {
@@ -403,19 +404,73 @@ export default function UserProfileScreen() {
                               size={moderateScale(22)}
                               color={colors.textSecondary}
                             />
-                          </TouchableOpacity>
+                          </ClayCard>
                         ))
                       ) : (
                         <Text style={styles.emptyHistoryText}>
                           {t("weeklyPacks.noPublicPacks")}
                         </Text>
                       )
+                    ) : activeTab === "achievements" ? (
+                      achievementsLoading ? (
+                        <ListSkeleton count={2} />
+                      ) : (
+                        <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' }}>
+                          {ACHIEVEMENTS_LIST.map((ach) => {
+                            const earned = achievements.find((a: any) => a.achievement_id === ach.id);
+                            
+                            return (
+                              <ClayCard key={ach.id} style={{ 
+                                width: '48%', 
+                                padding: moderateScale(12), 
+                                marginBottom: verticalScale(15),
+                                alignItems: 'center',
+                                opacity: earned ? 1 : 0.5,
+                              }}
+                              color={colors.surface}
+                              >
+                                <View style={{ 
+                                  width: moderateScale(50), 
+                                  height: moderateScale(50), 
+                                  borderRadius: moderateScale(25), 
+                                  backgroundColor: earned ? ach.color + '20' : colors.background,
+                                  justifyContent: 'center', 
+                                  alignItems: 'center',
+                                  marginBottom: verticalScale(8)
+                                }}>
+                                  {ach.icon === "fire" ? (
+                                    <FontAwesome5 name="fire" size={moderateScale(24)} color={earned ? ach.color : colors.textSecondary} />
+                                  ) : (
+                                    <Feather name={ach.icon as any || "award"} size={moderateScale(24)} color={earned ? ach.color : colors.textSecondary} />
+                                  )}
+                                </View>
+                                <Text style={{ color: colors.textPrimary, fontWeight: 'bold', fontSize: moderateScale(12), textAlign: 'center', marginBottom: verticalScale(4) }}>
+                                  {t(ach.titleKey)}
+                                </Text>
+                                <Text style={{ color: colors.textSecondary, fontSize: moderateScale(10), textAlign: 'center', marginBottom: earned ? verticalScale(4) : 0 }}>
+                                  {t(ach.descKey)}
+                                </Text>
+                                {earned && (
+                                  <Text style={{ color: colors.primary, fontSize: moderateScale(10), textAlign: 'center', fontWeight: 'bold' }}>
+                                    <Feather name="check-circle" size={moderateScale(10)} color={colors.primary} /> {new Date(earned.earned_at).toLocaleDateString(appLocale())}
+                                  </Text>
+                                )}
+                                {!earned && (
+                                  <Text style={{ color: colors.textSecondary, fontSize: moderateScale(10), textAlign: 'center', marginTop: verticalScale(4), fontWeight: 'bold' }}>
+                                    {ach.id.startsWith("workouts_") ? `${Math.min(new Set(userHistory.map((s: any) => new Date(s.completedAt).toDateString())).size, parseInt(ach.id.split("_")[1]))} / ${ach.id.split("_")[1]}` : ach.id.startsWith("streak_") ? `${Math.min(profile.currentWeeklyStreak || 0, parseInt(ach.id.split("_")[1]))} / ${ach.id.split("_")[1]}` : ""}
+                                  </Text>
+                                )}
+                              </ClayCard>
+                            );
+                          })}
+                        </View>
+                      )
                     ) : userHistory.length > 0 ? (
                       <>
                         {userHistory
                           .slice(0, historyLimit)
                           .map((session: any) => (
-                            <TouchableOpacity
+                            <ClayCard
                               key={session.id}
                               style={[styles.routineCard, styles.historyCard]}
                               onPress={() => {
@@ -465,7 +520,7 @@ export default function UserProfileScreen() {
                                     : "lbs"}
                                 </Text>
                               </View>
-                            </TouchableOpacity>
+                            </ClayCard>
                           ))}
                         {userHistory.length > historyLimit && (
                           <TouchableOpacity
@@ -671,6 +726,7 @@ export default function UserProfileScreen() {
         visible={detailsModalVisible}
         type={detailsType}
         item={selectedItem}
+        ownerId={profileId}
         isSaved={!!actions.getSavedRoutineId(selectedItem?.id)}
         system={profile.measurementSystem}
         userWeight={profile.weight}

@@ -18,6 +18,7 @@ const resources = {
  */
 const deviceLanguage = getLocales()[0]?.languageCode ?? "es";
 
+// eslint-disable-next-line import/no-named-as-default-member -- forma documentada de inicializar i18next
 i18n.use(initReactI18next).init({
   resources,
   lng: deviceLanguage,
@@ -29,3 +30,6 @@ i18n.use(initReactI18next).init({
 });
 
 export default i18n;
+
+/** Locale para fechas según el idioma elegido en la app (no el del teléfono). */
+export const appLocale = () => (i18n.language?.startsWith("es") ? "es-ES" : "en-US");

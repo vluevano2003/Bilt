@@ -1,5 +1,7 @@
 import notifee, {
+  AlarmType,
   AndroidImportance,
+  AndroidNotificationSetting,
   EventType,
   TimestampTrigger,
   TriggerType,
@@ -15,7 +17,7 @@ import React, {
   useState,
 } from "react";
 import { useTranslation } from "react-i18next";
-import { Alert, AppState } from "react-native";
+import { Alert, AppState, Vibration } from "react-native";
 import {
   ExerciseSet,
   Routine,
@@ -23,8 +25,10 @@ import {
   SetType,
   WeightUnit,
 } from "../../hooks/useRoutines";
+import { AchievementModal, playAppSound, StreakModal } from "../components/GamificationModals";
 import { supabase } from "../config/supabase";
 import { useAuth } from "./AuthContext";
+import { isValidSet } from "../utils/workoutCalculations";
 
 const debugLog = (...args: any[]) => {
   if (__DEV__) console.log(...args);
@@ -104,7 +108,7 @@ export const ActiveWorkoutContext =
 
 const STORAGE_KEY = "active_workout_state";
 const WORKOUT_CHANNEL_ID = "workout_status_channel";
-const ALARM_CHANNEL_ID = "rest_alarm_channel_v8";
+const ALARM_CHANNEL_ID = "rest_alarm_channel_v9";
 const NOTIFICATION_ID = "workout_status_alert";
 const BEEP_NOTIFICATION_ID = "rest_beep_alarm";
 const NOTIFICATION_THROTTLE_MS = 1000;
@@ -129,6 +133,11 @@ export const ActiveWorkoutProvider = ({
   const [restTimeRemaining, setRestTimeRemaining] = useState<number | null>(
     null,
   );
+  const [streakModalVisible, setStreakModalVisible] = useState(false);
+  const [newStreakCount, setNewStreakCount] = useState(0);
+  const [unlockedAchievements, setUnlockedAchievements] = useState<string[]>([]);
+  const [currentAchievementIndex, setCurrentAchievementIndex] = useState(0);
+  const [achievementModalVisible, setAchievementModalVisible] = useState(false);
   const [isResting, setIsResting] = useState(false);
   const [isLoaded, setIsLoaded] = useState(false);
   const [isStarting, setIsStarting] = useState(false);
@@ -190,6 +199,8 @@ export const ActiveWorkoutProvider = ({
           importance: AndroidImportance.LOW,
         });
 
+        // v8 se creó sin sonido (faltaba res/raw/beep) y Android no deja cambiar el sonido de un canal existente.
+        await notifee.deleteChannel("rest_alarm_channel_v8").catch(() => {});
         await notifee.createChannel({
           id: ALARM_CHANNEL_ID,
           name: t("activeWorkout.restTimer"),
@@ -210,11 +221,6 @@ export const ActiveWorkoutProvider = ({
    * @param seconds
    * @returns
    */
-  const formatRestTimeStr = (seconds: number) => {
-    const m = Math.floor(seconds / 60);
-    const s = seconds % 60;
-    return `${m}:${s < 10 ? "0" : ""}${s}`;
-  };
 
   /**
    * Muestra o actualiza la notificación persistente del entrenamiento activo. Esta función se llama al iniciar un entrenamiento, al actualizar el tiempo transcurrido, y al volver a primer plano. Debido a las limitaciones de React Native en segundo plano, esta notificación no podrá actualizar dinámicamente el tiempo restante del descanso o el tiempo total transcurrido hasta que la app vuelva a primer plano, lo que es una limitación conocida de cómo funcionan las apps en segundo plano en React Native.
@@ -328,10 +334,10 @@ export const ActiveWorkoutProvider = ({
   const cancelBeepNotification = async () => {
     try {
       await notifee.cancelTriggerNotification(BEEP_NOTIFICATION_ID);
-    } catch (_) {}
+    } catch { }
     try {
       await notifee.cancelNotification(BEEP_NOTIFICATION_ID);
-    } catch (_) {}
+    } catch { }
   };
 
   /**
@@ -342,7 +348,7 @@ export const ActiveWorkoutProvider = ({
   const cancelRestAlarm = () => {
     clearRestTimeout();
     restResolveTokenRef.current += 1;
-    cancelBeepNotification().catch(() => {});
+    cancelBeepNotification().catch(() => { });
   };
 
   /**
@@ -383,6 +389,19 @@ export const ActiveWorkoutProvider = ({
    * Programa una alarma para el final del descanso usando setTimeout. Debido a las limitaciones de React Native en segundo plano, esta función solo se ejecutará correctamente cuando la app esté en primer plano, lo que es una limitación conocida de cómo funcionan las apps en segundo plano en React Native. Si la app va a segundo plano, el temporizador se pausará y no se reanudará hasta que la app vuelva a primer plano, momento en el cual se recalculará el tiempo restante del descanso basándose en timestamps para determinar si el descanso ha terminado o cuánto tiempo queda.
    * @param endTimestamp
    */
+  const beepNotification = () => ({
+    id: BEEP_NOTIFICATION_ID,
+    title: t("activeWorkout.notificationTitle"),
+    body: t("activeWorkout.notificationBody"),
+    android: {
+      channelId: ALARM_CHANNEL_ID,
+      pressAction: { id: "default" },
+      importance: AndroidImportance.HIGH,
+      autoCancel: true,
+      timeoutAfter: 6000,
+    },
+  });
+
   const scheduleRestAlarm = async (endTimestamp: number) => {
     clearRestTimeout();
 
@@ -399,32 +418,34 @@ export const ActiveWorkoutProvider = ({
     try {
       const trigger: TimestampTrigger = {
         type: TriggerType.TIMESTAMP,
-        timestamp: endTimestamp,
+        // Con la app abierta, el temporizador de JS suena primero (por medios) y cancela este
+        // respaldo; el margen evita que ambos suenen a la vez.
+        timestamp: endTimestamp + (AppState.currentState === "active" ? 1500 : 0),
+        // SET_ALARM_CLOCK: el tipo que Android (y Honor/Huawei) casi nunca retrasa en segundo plano.
         alarmManager: {
-          allowWhileIdle: true,
+          type: AlarmType.SET_ALARM_CLOCK,
         },
       };
 
-      await notifee.createTriggerNotification(
-        {
-          id: BEEP_NOTIFICATION_ID,
-          title: t("activeWorkout.notificationTitle"),
-          body: t("activeWorkout.notificationBody"),
-          android: {
-            channelId: ALARM_CHANNEL_ID,
-            pressAction: { id: "default" },
-            importance: AndroidImportance.HIGH,
-            autoCancel: true,
-            timeoutAfter: 6000,
-          },
-        },
-        trigger,
-      );
+      await notifee.createTriggerNotification(beepNotification(), trigger);
     } catch (e) {
       debugError("Error programando trigger notification del beep:", e);
     }
 
     restTimeoutRef.current = setTimeout(() => {
+      // Sin permiso de alarma exacta Android retrasa el trigger varios minutos;
+      // si JS sigue vivo, el beep suena ya y el trigger queda solo como respaldo.
+      if (token === restResolveTokenRef.current) {
+        notifee.cancelTriggerNotification(BEEP_NOTIFICATION_ID).catch(debugError);
+        if (AppState.currentState === "active") {
+          // App abierta: el beep va por el canal de medios (mismo volumen que la música y los
+          // demás sonidos); la notificación usa el volumen de notificaciones, que suele ser más bajo.
+          playAppSound("beep");
+          Vibration.vibrate([0, 300, 250, 500]);
+        } else {
+          notifee.displayNotification(beepNotification()).catch(debugError);
+        }
+      }
       handleRestFinished(token);
     }, delayMs);
   };
@@ -682,6 +703,22 @@ export const ActiveWorkoutProvider = ({
           );
         }
 
+        // Android 14+ no concede alarmas exactas por defecto en instalaciones nuevas.
+        const settings = await notifee.getNotificationSettings();
+        if (settings.android.alarm === AndroidNotificationSetting.DISABLED) {
+          Alert.alert(
+            t("activeWorkout.alarmAlertTitle"),
+            t("activeWorkout.alarmAlertMsg"),
+            [
+              { text: t("common.ignore"), style: "cancel" },
+              {
+                text: t("common.config"),
+                onPress: async () => await notifee.openAlarmPermissionSettings(),
+              },
+            ],
+          );
+        }
+
         const powerManagerInfo = await notifee.getPowerManagerInfo();
         if (powerManagerInfo.activity) {
           Alert.alert(
@@ -696,7 +733,7 @@ export const ActiveWorkoutProvider = ({
             ],
           );
         }
-      } catch (error) {}
+      } catch { }
 
       const workoutToStart = JSON.parse(JSON.stringify(routine));
       workoutToStart.exercises.forEach((ex: any) => {
@@ -771,10 +808,10 @@ export const ActiveWorkoutProvider = ({
       const completedExercises = activeRoutine.exercises
         .map((ex) => ({
           ...ex,
-          sets: ex.sets.filter((set) => set.completed).map((set) => {
+          sets: ex.sets.filter(isValidSet).map((set) => {
             if (set.weightUnit === "bodyweight" && measurementSystem) {
-              return { 
-                ...set, 
+              return {
+                ...set,
                 bwUnit: measurementSystem === "metric" ? "kg" : "lbs",
                 bwUserWeight: userWeightString || "0"
               };
@@ -785,6 +822,12 @@ export const ActiveWorkoutProvider = ({
         .filter((ex) => ex.sets.length > 0);
 
       if (completedExercises.length > 0) {
+        // Pre-fetch para comparar
+        const { data: oldUser } = await supabase.from('users').select('current_streak').eq('id', user.id).single();
+        const oldStreak = oldUser?.current_streak || 0;
+        const { data: oldAch } = await supabase.from('user_achievements').select('achievement_id').eq('user_id', user.id);
+        const oldAchSet = new Set((oldAch || []).map(a => a.achievement_id));
+
         const insertPromise = supabase.from("history").insert([
           {
             user_id: user.id,
@@ -792,6 +835,7 @@ export const ActiveWorkoutProvider = ({
             routine_name: activeRoutine.name,
             duration_seconds: elapsedSecondsRef.current,
             exercises: completedExercises,
+            timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC',
           },
         ]);
 
@@ -805,6 +849,26 @@ export const ActiveWorkoutProvider = ({
         ])) as any;
 
         if (response && response.error) throw response.error;
+
+        // Post-fetch
+        const { data: newUser } = await supabase.from('users').select('current_streak').eq('id', user.id).single();
+        const newStreak = newUser?.current_streak || 0;
+        const { data: newAch } = await supabase.from('user_achievements').select('achievement_id').eq('user_id', user.id);
+        const newAchSet = new Set((newAch || []).map(a => a.achievement_id));
+
+        const unlocked = [...newAchSet].filter(x => !oldAchSet.has(x));
+
+        if (newStreak > oldStreak) {
+          setNewStreakCount(newStreak);
+          setStreakModalVisible(true);
+        }
+        if (unlocked.length > 0) {
+          setUnlockedAchievements(unlocked);
+          setCurrentAchievementIndex(0);
+          if (!(newStreak > oldStreak)) {
+            setAchievementModalVisible(true);
+          }
+        }
       }
 
       setIsResting(false);
@@ -1138,6 +1202,34 @@ export const ActiveWorkoutProvider = ({
       }}
     >
       {children}
+
+      <StreakModal
+        visible={streakModalVisible}
+        streak={newStreakCount}
+        onClose={() => {
+          setStreakModalVisible(false);
+          if (unlockedAchievements.length > 0) {
+            setTimeout(() => setAchievementModalVisible(true), 400);
+          }
+        }}
+      />
+
+      <AchievementModal
+        visible={achievementModalVisible}
+        achievementId={unlockedAchievements[currentAchievementIndex] || null}
+        onClose={() => {
+          setAchievementModalVisible(false);
+          if (currentAchievementIndex < unlockedAchievements.length - 1) {
+            setTimeout(() => {
+              setCurrentAchievementIndex(prev => prev + 1);
+              setAchievementModalVisible(true);
+            }, 400);
+          } else {
+            setUnlockedAchievements([]);
+            setCurrentAchievementIndex(0);
+          }
+        }}
+      />
     </ActiveWorkoutContext.Provider>
   );
 };

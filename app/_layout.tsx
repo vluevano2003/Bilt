@@ -1,4 +1,4 @@
-import "react-native-gesture-handler";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { Feather } from "@expo/vector-icons";
 import { useNetInfo } from "@react-native-community/netinfo";
 import * as Linking from "expo-linking";
@@ -23,7 +23,6 @@ import {
   Platform,
   UIManager,
 } from "react-native";
-import { GestureHandlerRootView } from "react-native-gesture-handler";
 import mobileAds from "react-native-google-mobile-ads";
 
 import { usePushNotifications } from "../hooks/usePushNotifications";
@@ -34,6 +33,7 @@ import { AuthProvider, useAuth } from "../src/context/AuthContext";
 import { CustomAlertProvider } from "../src/context/CustomAlertContext";
 import { ThemeProvider, useTheme } from "../src/context/ThemeContext";
 import { moderateScale, scale, verticalScale } from "../src/utils/Responsive";
+import * as SystemUI from "expo-system-ui";
 
 const debugLog = (...args: any[]) => {
   if (__DEV__) console.log(...args);
@@ -164,16 +164,22 @@ function RootLayoutNav() {
     isError,
   ]);
 
+  // Fondo de la ventana nativa con el color del tema: evita el destello blanco que se veía
+  // detrás de las pantallas durante las transiciones (p. ej. al cerrar el resumen).
+  useEffect(() => {
+    SystemUI.setBackgroundColorAsync(colors.background).catch(() => {});
+  }, [colors.background]);
+
   return (
-    <View style={{ flex: 1 }}>
+    <View style={{ flex: 1, backgroundColor: colors.background }}>
       <StatusBar style={isDarkMode ? "light" : "dark"} backgroundColor={colors.background} />
       {/* El Stack siempre se renderiza para no perder el historial de navegación */}
-      <Stack screenOptions={{ headerShown: false, animation: "none" }}>
+      <Stack screenOptions={{ headerShown: false, animation: "none", contentStyle: { backgroundColor: colors.background } }}>
         <Stack.Screen name="index" />
-        <Stack.Screen name="userProfile" options={{ presentation: "card" }} />
+        <Stack.Screen name="userProfile" options={{ presentation: "card", animation: "slide_from_right" }} />
         <Stack.Screen
           name="activeWorkout"
-          options={{ presentation: "fullScreenModal" }}
+          options={{ presentation: "fullScreenModal", animation: "slide_from_bottom" }}
         />
       </Stack>
 

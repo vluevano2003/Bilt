@@ -82,7 +82,7 @@ export const useRoutineEditor = (
       );
       closeRoutineModal();
       showAdIfLoaded();
-    } catch (error) {
+    } catch {
       Alert.alert(t("alerts.error"), t("errors.unexpected"));
     }
   };

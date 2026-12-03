@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Alert } from "react-native";
 import { supabase } from "../src/config/supabase";
 import { useAuth } from "../src/context/AuthContext";
+import { isStreakExpired } from "../src/utils/workoutCalculations";
 
 const debugLog = (...args: any[]) => {
   if (__DEV__) console.log(...args);
@@ -71,6 +72,10 @@ export const useProfile = (profileUid?: string) => {
     "metric" | "imperial"
   >("metric");
   const [targetLocale, setTargetLocale] = useState("es");
+  
+  const [currentStreak, setCurrentStreak] = useState(0);
+  const [currentWeeklyStreak, setCurrentWeeklyStreak] = useState(0);
+  const [lastWorkoutDate, setLastWorkoutDate] = useState<string | null>(null);
 
   const [editUsername, setEditUsername] = useState("");
   const [newProfilePic, setNewProfilePic] = useState<string | null>(null);
@@ -102,7 +107,10 @@ export const useProfile = (profileUid?: string) => {
     try {
       const { data, error } = await supabase
         .from("users")
-        .select("*")
+        // Columnas explícitas: no descargar email ni push_token de otros usuarios.
+        .select(
+          "username, profile_picture_url, gender, measurement_system, height, weight, bio, locale, is_private, current_streak, current_weekly_streak, last_workout_date",
+        )
         .eq("id", targetUid)
         .single();
 
@@ -114,7 +122,7 @@ export const useProfile = (profileUid?: string) => {
 
       setUsername(data.username || "");
       setProfilePic(data.profile_picture_url || null);
-      setEmail(data.email || "");
+      setEmail(isOwnProfile ? user?.email || "" : "");
       setGender(data.gender || "");
       setMeasurementSystem(data.measurement_system || "metric");
       setHeight(data.height?.toString() || "");
@@ -122,8 +130,19 @@ export const useProfile = (profileUid?: string) => {
       setBio(data.bio || "");
       setTargetLocale(data.locale || "es");
       setIsPrivate(data.is_private || false);
+      let fetchedCurrentStreak = data.current_streak || 0;
+      const fetchedLastWorkoutDate = data.last_workout_date || null;
+
+      // Solo para mostrar: el trigger del servidor reinicia la racha en el siguiente entrenamiento.
+      if (isStreakExpired(fetchedLastWorkoutDate)) {
+        fetchedCurrentStreak = 0;
+      }
+
+      setCurrentStreak(fetchedCurrentStreak);
+      setCurrentWeeklyStreak(data.current_weekly_streak || 0);
+      setLastWorkoutDate(fetchedLastWorkoutDate);
       setIsLoading(false);
-    } catch (err) {
+    } catch {
       setHasBlockedMe(true);
       setIsLoading(false);
     }
@@ -215,7 +234,7 @@ export const useProfile = (profileUid?: string) => {
      * Suscripción a cambios en la tabla de usuarios para actualizar el perfil en tiempo real si hay cambios. Solo se suscribe al perfil que se está visualizando (targetUid) para evitar recibir eventos innecesarios.
      */
     const channel = supabase
-      .channel(`public:users:id=eq.${targetUid}`)
+      .channel(`public:users:id=eq.${targetUid}-${Math.random().toString(36).substring(7)}`)
       .on(
         "postgres_changes",
         {
@@ -242,7 +261,7 @@ export const useProfile = (profileUid?: string) => {
      * Suscripción a cambios en la tabla de follows para actualizar los datos sociales en tiempo real. Se suscribe a cualquier cambio que involucre al usuario objetivo (ya sea como seguidor o seguido) para mantener actualizados los contadores y estados de seguimiento.
      */
     const followsChannel = supabase
-      .channel(`follows-changes-${targetUid}`)
+      .channel(`follows-changes-${targetUid}-${Math.random().toString(36).substring(7)}`)
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: "follows" },
@@ -438,7 +457,7 @@ export const useProfile = (profileUid?: string) => {
           setFollowersCount((prev) => prev + pendingRequests.length);
         }
       }
-    } catch (error) {
+    } catch {
       setIsPrivate(!value);
     }
   };
@@ -516,7 +535,7 @@ export const useProfile = (profileUid?: string) => {
 
         await sendPushNotificationViaEdgeFunction(targetUid, title, body);
       }
-    } catch (error) {
+    } catch {
       Alert.alert(t("alerts.error"), t("errors.unexpected"));
     }
   };
@@ -536,7 +555,7 @@ export const useProfile = (profileUid?: string) => {
 
       setTheyFollowMe(false);
       setFollowingCount((prev) => Math.max(0, prev - 1));
-    } catch (error) {
+    } catch {
       Alert.alert(t("alerts.error"), t("errors.unexpected"));
     }
   };
@@ -676,7 +695,7 @@ export const useProfile = (profileUid?: string) => {
 
         setHasPendingRequestFromThem(false);
       }
-    } catch (e) {
+    } catch {
       setPendingRequestsCount((prev) => prev + 1);
       Alert.alert(t("alerts.error"), t("errors.unexpected"));
     }
@@ -770,7 +789,7 @@ export const useProfile = (profileUid?: string) => {
         setFollowStatus("none");
         setTheyFollowMe(false);
       }
-    } catch (error) {
+    } catch {
       Alert.alert(t("alerts.error"), t("errors.unexpected"));
     }
   };
@@ -789,7 +808,7 @@ export const useProfile = (profileUid?: string) => {
         reason: reasonText || "Sin motivo especificado",
       });
       Alert.alert(t("profile.reportedTitle"), t("profile.reportedMsg"));
-    } catch (error) {
+    } catch {
       Alert.alert(t("alerts.error"), t("errors.unexpected"));
     }
   };
@@ -829,12 +848,13 @@ export const useProfile = (profileUid?: string) => {
    * @returns
    */
   const deleteAccount = async () => {
-    if (!currentUserId) return;
+    if (!currentUserId) return false;
     try {
       await supabase.rpc("delete_user_account");
-      await supabase.auth.signOut();
-    } catch (error) {
+      return true;
+    } catch {
       Alert.alert(t("alerts.error"), t("errors.unexpected"));
+      return false;
     }
   };
 
@@ -848,6 +868,9 @@ export const useProfile = (profileUid?: string) => {
     email,
     gender,
     measurementSystem,
+    currentStreak,
+    currentWeeklyStreak,
+    lastWorkoutDate,
     height,
     weight,
     isPrivate,

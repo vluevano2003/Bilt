@@ -6,8 +6,14 @@ import { SocialUser } from "./useProfile";
 
 export interface NotificationItem {
   id: string;
-  type: "new_follower" | "follow_request" | "request_accepted";
+  type: "new_follower" | "follow_request" | "request_accepted" | "like" | "comment";
   createdAt: string;
+  /** Publicación del feed (likes y comentarios): hist_<id>, rout_<id>, ach_<id> */
+  itemKey?: string;
+  /** Likes: cuántas personas dieron like a la publicación */
+  groupCount?: number;
+  /** Comentarios: inicio del texto */
+  preview?: string;
   actor: {
     id: string;
     username: string;
@@ -69,7 +75,7 @@ export const useNotifications = () => {
         .from("notifications")
         .select(
           `
-          id, type, created_at,
+          id, type, created_at, item_key, group_count, preview,
           actor:users!actor_id (id, username, profile_picture_url, is_private)
         `,
         )
@@ -91,17 +97,19 @@ export const useNotifications = () => {
           }
 
           if (actorData && actorData.id) {
-            const uniqueKey = `${n.type}-${actorData.id}`;
+            // Likes van agrupados por publicación y cada comentario es único; los demás, uno por persona.
+            const uniqueKey =
+              n.type === "comment" ? n.id : n.type === "like" ? `like-${n.item_key}` : `${n.type}-${actorData.id}`;
             if (!seenDuplicates.has(uniqueKey)) {
               seenDuplicates.add(uniqueKey);
 
               validHistory.push({
                 id: n.id,
-                type: n.type as
-                  | "new_follower"
-                  | "follow_request"
-                  | "request_accepted",
+                type: n.type,
                 createdAt: n.created_at,
+                itemKey: n.item_key || undefined,
+                groupCount: n.group_count || 0,
+                preview: n.preview || undefined,
                 actor: {
                   id: actorData.id,
                   username: actorData.username || t("social.user"),
@@ -283,11 +291,18 @@ export const useNotifications = () => {
     }
   };
 
+  /** Marca todo como leído al abrir la ventana (el push de likes depende de esto). */
+  const markAllRead = useCallback(async () => {
+    if (!user?.id) return;
+    await supabase.from("notifications").update({ read: true }).eq("recipient_id", user.id).eq("read", false);
+  }, [user?.id]);
+
   return {
     loading,
     requests,
     history,
     refetch: fetchNotifications,
     handleRequest,
+    markAllRead,
   };
 };

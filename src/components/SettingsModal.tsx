@@ -413,13 +413,13 @@ export const SettingsModal = ({
                 style={{ paddingVertical: verticalScale(10), paddingHorizontal: scale(20) }}
                 activeOpacity={0.7}
               >
-                <Text style={{ color: colors.primary, fontWeight: "bold", fontSize: moderateScale(16) }}>
+                <Text style={{ color: colors.textPrimary, fontWeight: "bold", fontSize: moderateScale(16) }}>
                   {t("profile.logout")}
                 </Text>
               </TouchableOpacity>
 
               <Text style={{ color: colors.textSecondary, fontSize: moderateScale(11), marginTop: verticalScale(15) }}>
-                Bilt Tracker Version {packageJson.version}
+                {t("profile.appVersion", { version: packageJson.version })}
               </Text>
             </View>
           </ScrollView>

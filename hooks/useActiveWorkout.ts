@@ -7,10 +7,8 @@ import { useAuth } from "../src/context/AuthContext";
 import { useProfile } from "./useProfile";
 import { useRoutines } from "./useRoutines";
 import { useUserActivity } from "./useUserActivity";
+import { buildExerciseHistory, detectPersonalRecord, isValidSet, LONG_WORKOUT_SECONDS } from "../src/utils/workoutCalculations";
 
-const debugError = (...args: any[]) => {
-  if (__DEV__) console.error(...args);
-};
 
 /**
  * Hook para manejar la lógica de la pantalla de workout activo, incluyendo:
@@ -35,28 +33,9 @@ export const useActiveWorkoutScreen = () => {
     activeRoutine,
     originalRoutine,
     elapsedSeconds,
-    isPaused,
-    restTimeRemaining,
-    isResting,
-    isLoaded,
-    isStarting,
-    startWorkout,
-    resumeWorkout,
-    pauseWorkout,
     cancelWorkout,
     finishWorkout,
-    handleSetChange,
-    changeExerciseUnit,
-    addSetToExercise,
-    removeSetFromExercise,
-    toggleSetCompletion,
-    stopRestTimer,
-    adjustRestTime,
-    reorderActiveExercises,
     setIsPaused,
-    updateExerciseRestTime,
-    addExercisesToActiveRoutine,
-    removeExerciseFromActiveRoutine,
   } = activeWorkoutCtx;
 
   /**
@@ -156,118 +135,8 @@ export const useActiveWorkoutScreen = () => {
    * Obtiene el historial detallado de un ejercicio (últimos 5 entrenamientos, max peso, max volumen, etc.)
    */
   const getExerciseHistoryDetails = useCallback(
-    (globalExerciseId: string) => {
-      if (!userHistory || userHistory.length === 0) return null;
-
-      const sortedHistory = [...userHistory].sort((a, b) => {
-        const dateA = new Date(a.completedAt || 0).getTime();
-        const dateB = new Date(b.completedAt || 0).getTime();
-        return dateB - dateA;
-      });
-
-      const sessions: any[] = [];
-      let maxWeight = 0;
-      let maxWeightConverted = 0;
-      let maxWeightUnit = "";
-      let maxWeightSet: any = null;
-
-      let maxVolume = 0;
-      let maxVolumeConverted = 0;
-      let maxVolumeUnit = "";
-      let maxVolumeSets: any[] = [];
-
-      let maxBars = 0;
-      let maxPlates = 0;
-
-      for (const session of sortedHistory) {
-        const pastExercise = session.exercises?.find(
-          (ex: any) => ex.exerciseDetails?.id === globalExerciseId,
-        );
-
-        if (pastExercise && pastExercise.sets && pastExercise.sets.length > 0) {
-          const completedSets = pastExercise.sets.filter(
-            (s: any) => (s.weight > 0 || s.reps > 0 || s.weightUnit === "bodyweight") && s.type !== "warmup"
-          );
-
-          if (completedSets.length > 0) {
-            let sessionMaxWeight = 0;
-
-            let inferredUnit = measurementSystem === "metric" ? "kg" : "lbs";
-            session.exercises?.forEach((e: any) => {
-              e.sets?.forEach((st: any) => {
-                if (st.weightUnit === "kg" || st.weightUnit === "lbs") {
-                  inferredUnit = st.weightUnit;
-                }
-              });
-            });
-
-            completedSets.forEach((s: any) => {
-              if (s.weightUnit === "bars") {
-                if (s.weight > maxBars) maxBars = s.weight;
-              } else if (s.weightUnit === "plates") {
-                if (s.weight > maxPlates) maxPlates = s.weight;
-              } else if (s.weightUnit !== "km" && s.weightUnit !== "mi") {
-                const effectiveUnit = s.weightUnit === "bodyweight" ? (s.bwUnit || inferredUnit) : s.weightUnit;
-                const effectiveUserWeight = s.bwUserWeight || userWeightString;
-                const convertedWeight = getConvertedWeight(s.weight, effectiveUnit, effectiveUserWeight);
-
-                const trueWeight = s.weightUnit === "bodyweight" ? (Number(s.weight) + Number(effectiveUserWeight || 0)) : s.weight;
-                const trueUnit = s.weightUnit === "bodyweight" ? (s.bwUnit || inferredUnit) : s.weightUnit;
-
-                if (convertedWeight > sessionMaxWeight) sessionMaxWeight = convertedWeight;
-
-                if (convertedWeight > maxWeightConverted) {
-                  maxWeightConverted = convertedWeight;
-                  maxWeight = trueWeight;
-                  maxWeightUnit = trueUnit;
-                  maxWeightSet = s;
-                }
-
-                // Calcular volumen de ESTA serie individual
-                const setVolume = trueWeight * s.reps;
-                const setVolumeConverted = convertedWeight * s.reps;
-
-                if (setVolumeConverted > maxVolumeConverted) {
-                  maxVolumeConverted = setVolumeConverted;
-                  maxVolume = setVolume;
-                  maxVolumeUnit = trueUnit;
-                  maxVolumeSets = [s];
-                }
-              } else if (s.weightUnit === "km" || s.weightUnit === "mi") {
-                // For cardio
-                if (s.weight > maxWeight) {
-                  maxWeight = s.weight;
-                  maxWeightUnit = s.weightUnit;
-                  maxWeightSet = s;
-                }
-              }
-            });
-
-            sessions.push({
-              date: session.completedAt,
-              routineName: session.routineName,
-              sets: completedSets,
-              maxWeight: sessionMaxWeight,
-            });
-          }
-        }
-      }
-
-      if (sessions.length === 0) return null;
-
-      return {
-        recentSessions: sessions.slice(0, 5),
-        maxWeight,
-        maxWeightUnit: maxWeightUnit || (measurementSystem === "metric" ? "kg" : "lbs"),
-        maxWeightSet,
-        maxVolume,
-        maxVolumeUnit: maxVolumeUnit || (measurementSystem === "metric" ? "kg" : "lbs"),
-        maxVolumeSets,
-        maxBars,
-        maxPlates,
-        chartData: sessions.slice(0, 15).reverse().filter(s => s.maxWeight > 0).map(s => ({ date: s.date, weight: s.maxWeight })),
-      };
-    },
+    (globalExerciseId: string) =>
+      buildExerciseHistory(userHistory, globalExerciseId, measurementSystem, userWeightString),
     [userHistory, measurementSystem, userWeightString],
   );
 
@@ -388,7 +257,7 @@ export const useActiveWorkoutScreen = () => {
     setIsSavingHistory(true);
     try {
       await finishWorkout(measurementSystem, userWeightString);
-    } catch (error) {
+    } catch {
       setShowSummary(false);
     } finally {
       setIsSavingHistory(false);
@@ -400,7 +269,7 @@ export const useActiveWorkoutScreen = () => {
    */
   const handleFinishWorkout = () => {
     const completedCount = activeRoutine?.exercises.reduce(
-      (acc, ex) => acc + ex.sets.filter((s) => s.completed).length,
+      (acc, ex) => acc + ex.sets.filter(isValidSet).length,
       0,
     );
 
@@ -423,6 +292,30 @@ export const useActiveWorkoutScreen = () => {
       return;
     }
 
+    if (elapsedSeconds > LONG_WORKOUT_SECONDS) {
+      Alert.alert(
+        t("activeWorkout.longWorkoutTitle"),
+        t("activeWorkout.longWorkoutMsg", { hours: Math.floor(elapsedSeconds / 3600) }),
+        [
+          { text: t("common.back"), style: "cancel" },
+          {
+            text: t("activeWorkout.longWorkoutDiscard"),
+            style: "destructive",
+            onPress: () => {
+              cancelWorkout();
+              router.back();
+            },
+          },
+          { text: t("activeWorkout.longWorkoutSave"), onPress: confirmFinish },
+        ],
+      );
+      return;
+    }
+
+    confirmFinish();
+  };
+
+  const confirmFinish = () => {
     setIsPaused(true);
     Alert.alert(
       t("activeWorkout.finishAlertTitle"),
@@ -479,7 +372,7 @@ export const useActiveWorkoutScreen = () => {
 
                         await Promise.race([savePromise, timeoutPromise]);
                         calculateAndShowSummary();
-                      } catch (e) {
+                      } catch {
                         Alert.alert(
                           t("profile.alerts.error"),
                           t("errors.networkFailed"),
@@ -529,9 +422,37 @@ export const useActiveWorkoutScreen = () => {
     );
   };
 
+  /**
+   * Antes de marcar una serie como completada: si supera el récord personal del ejercicio,
+   * devuelve el texto para el aviso de récord.
+   */
+  const checkPersonalRecord = (exId: string, setId: string) => {
+    const ex = activeRoutine?.exercises.find((e) => e.id === exId);
+    const set: any = ex?.sets.find((s) => s.id === setId);
+    if (!ex || !set || set.completed) return null;
+
+    const records = detectPersonalRecord(
+      set,
+      getExerciseHistoryDetails(ex.exerciseDetails.id),
+      ex.sets.filter((s) => s.id !== setId),
+      measurementSystem,
+      userWeightString,
+    );
+    if (!records) return null;
+
+    const unit = set.weightUnit === "lbs" ? "lb" : set.weightUnit === "bodyweight" ? "BW" : "kg";
+    const weight = set.weightUnit === "bodyweight" ? (Number(set.weight) > 0 ? `BW +${set.weight}` : "BW") : `${set.weight} ${unit}`;
+    // Texto de cada récord que rompió la serie (puede ser uno o ambos).
+    return {
+      weight: records.weight ? t("activeWorkout.prWeight", { value: weight }) : undefined,
+      volume: records.volume ? t("activeWorkout.prVolume", { value: `${weight} × ${set.reps}` }) : undefined,
+    };
+  };
+
   return {
     t,
     router,
+    checkPersonalRecord,
     showSummary,
     stats,
     muscleDistribution,

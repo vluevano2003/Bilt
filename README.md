@@ -28,9 +28,16 @@ El sistema está diseñado para gestionar el ciclo completo de entrenamiento y l
   - **Notificaciones Persistentes (Sticky):** Monitoreo del tiempo de descanso y ejercicio actual directamente desde la pantalla de bloqueo o centro de notificaciones.
   - **Feedback Háptico y Auditivo:** Alertas de vibración y sonido (`expo-av`) integradas al finalizar los temporizadores de descanso.
   - Registro avanzado de sets, repeticiones y peso (incluyendo cálculos con peso corporal, barras y discos).
-  - Temporizador de descanso flotante e inteligente.
+  - **Tipos de serie:** calentamiento (W), dropset (D), top set (T) y back-off (B), visibles con su color en el entrenamiento, las rutinas, el historial y el progreso. Los calentamientos no cuentan para récords.
+  - **Récords personales en vivo:** al completar una serie se detecta si supera tu mejor peso o tu mejor volumen (peso × reps), por separado, con sonido, vibración e indicador en la propia serie.
+  - Temporizador de descanso flotante con barra de progreso y alarma exacta en Android (suena aunque la app esté en segundo plano).
   - Cálculo automático de volumen total, distribución muscular y duración del entrenamiento adaptado al sistema del usuario (Métrico/Imperial).
   - **Protección Offline:** Si se pierde la conexión al finalizar, la app pausa y retiene el progreso localmente evitando cualquier pérdida de datos.
+
+- **Progreso y Motivación:**
+  - Pestaña **Progreso** en el detalle de cada ejercicio: gráfica de las últimas sesiones, récords de peso y volumen y lista de entrenamientos recientes.
+  - **Racha semanal** con celebraciones de racha y logros al terminar un entrenamiento.
+  - Desglose de cada entrenamiento o rutina con estadísticas, grupos musculares y tabla de series.
 
 - **Gestión de Rutinas y Packs:**
   - Creación y edición de rutinas personalizadas.
@@ -41,6 +48,7 @@ El sistema está diseñado para gestionar el ciclo completo de entrenamiento y l
 - **Red Social Fit (Sincronización en Tiempo Real):**
   - **Feed Global en Vivo:** Visualiza la actividad reciente mediante **Supabase Realtime Channels** (rutinas creadas y entrenamientos completados) de las personas a las que sigues.
   - **Notificaciones Push:** Enviadas a través de **Supabase Edge Functions** para alertas instantáneas de nuevos seguidores o solicitudes.
+  - **Likes y comentarios** en los entrenamientos y rutinas del feed, con notificaciones agrupadas.
   - **Búsqueda de Usuarios:** Encuentra a tus amigos a través del motor de búsqueda integrado.
   - **Privacidad y Moderación:** Cuentas públicas o privadas con sistema de solicitudes. Incluye un sistema de **bloqueo de usuarios** y **reportes de contenido** para mantener un entorno seguro.
 
@@ -63,7 +71,7 @@ El sistema está diseñado para gestionar el ciclo completo de entrenamiento y l
 - **Lenguaje:** TypeScript.
 - **Enrutamiento:** Expo Router (File-based routing nativo con Tabs y Stacks).
 - **Backend / BaaS:** Supabase (PostgreSQL, Authentication, Realtime Channels, Edge Functions & Storage).
-- **Compilación / DevOps:** EAS (Expo Application Services) para la generación de builds nativos (APK/AAB/IPA).
+- **Compilación / DevOps:** Gradle local (`expo prebuild`) para APK/AAB firmados, con R8 y Play App Signing. GitHub Actions revisa tipos, lint y pruebas en cada push.
 - **Gestión de Estado:** React Context API (AuthContext, ThemeContext, ActiveWorkoutContext).
 - **Persistencia Local:** `@react-native-async-storage/async-storage`.
 - **Internacionalización:** `react-i18next` / `i18next` / `expo-localization`.
@@ -80,3 +88,24 @@ El sistema está diseñado para gestionar el ciclo completo de entrenamiento y l
   - `@react-native-community/datetimepicker` (Selector de fechas nativo).
   - `@expo/vector-icons` (AntDesign, Feather, FontAwesome, FontAwesome5).
 - **Estilos:** StyleSheet nativo optimizado para inyección dinámica de temas (Dark/Light) y escalado responsivo basado en las dimensiones de la pantalla.
+
+---
+
+## 🚀 Desarrollo y Publicación
+
+```bash
+npm install
+npx expo start        # desarrollo
+npm run typecheck     # tipos
+npm test              # pruebas (ejecutor nativo de Node)
+```
+
+Builds de Android (la carpeta `android/` se genera con `npx expo prebuild` y no se versiona):
+
+```bash
+cd android
+./gradlew assembleRelease   # APK para probar en el teléfono
+./gradlew bundleRelease     # AAB para Google Play
+```
+
+La firma usa la llave de subida configurada en `~/.gradle/gradle.properties`; nunca se sube al repositorio, igual que `.env` y `google-services.json`.

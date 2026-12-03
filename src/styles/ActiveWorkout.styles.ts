@@ -21,7 +21,7 @@ export const getStyles = (colors: any) =>
       marginTop: verticalScale(20),
     },
     emptyBtnText: {
-      color: colors.primary,
+      color: colors.textPrimary,
     },
 
     //Cabecera
@@ -79,7 +79,7 @@ export const getStyles = (colors: any) =>
       fontWeight: "bold",
     },
     statValuePrimary: {
-      color: colors.primary,
+      color: colors.textPrimary,
     },
 
     //Tarjeta de ejercicio
@@ -92,9 +92,9 @@ export const getStyles = (colors: any) =>
       borderColor: colors.border,
     },
     exerciseCardActive: {
-      borderColor: colors.primary,
+      borderColor: colors.textSecondary,
       elevation: 10,
-      shadowColor: colors.primary,
+      shadowColor: "#000",
       shadowOffset: { width: 0, height: verticalScale(4) },
       shadowOpacity: 0.3,
       shadowRadius: scale(5),
@@ -110,7 +110,7 @@ export const getStyles = (colors: any) =>
       flex: 1,
     },
     exerciseName: {
-      color: colors.primary,
+      color: colors.textPrimary,
       fontSize: moderateScale(18),
       fontWeight: "bold",
     },
@@ -124,7 +124,7 @@ export const getStyles = (colors: any) =>
       marginBottom: verticalScale(15),
     },
     exerciseRestText: {
-      color: colors.primary,
+      color: colors.textSecondary,
       fontSize: moderateScale(13),
       fontWeight: "600",
       marginLeft: scale(6),
@@ -159,15 +159,15 @@ export const getStyles = (colors: any) =>
     },
     colInputHeader: { flex: 1, alignItems: "center", justifyContent: "center" },
     unitButton: {
-      backgroundColor: "rgba(234, 88, 12, 0.1)",
+      backgroundColor: colors.surfaceAlt,
       paddingHorizontal: scale(10),
       paddingVertical: verticalScale(4),
-      borderRadius: scale(6),
+      borderRadius: scale(12),
       borderWidth: 1,
-      borderColor: "rgba(234, 88, 12, 0.3)",
+      borderColor: colors.border,
     },
     unitButtonText: {
-      color: colors.primary,
+      color: colors.textPrimary,
       fontSize: moderateScale(11),
       fontWeight: "900",
       textTransform: "uppercase",
@@ -225,7 +225,7 @@ export const getStyles = (colors: any) =>
       fontSize: moderateScale(14),
     },
     input: {
-      backgroundColor: "rgba(255,255,255,0.03)",
+      backgroundColor: colors.surfaceAlt,
       color: colors.textPrimary,
       fontSize: moderateScale(16),
       fontWeight: "bold",
@@ -234,9 +234,9 @@ export const getStyles = (colors: any) =>
       alignSelf: "center",
       paddingVertical: verticalScale(6),
       paddingHorizontal: scale(4),
-      borderRadius: scale(6),
-      borderWidth: 1,
-      borderColor: colors.border,
+      borderRadius: scale(10),
+      borderWidth: 1.5,
+      borderColor: "transparent",
     },
     inputDisabled: {
       color: colors.textPrimary,
@@ -244,15 +244,15 @@ export const getStyles = (colors: any) =>
       borderColor: "transparent",
     },
     checkButton: {
-      width: scale(28),
-      height: verticalScale(24),
-      borderRadius: scale(4),
+      width: scale(30),
+      height: scale(30),
+      borderRadius: scale(9),
       justifyContent: "center",
       alignItems: "center",
     },
     checkButtonInactive: {
-      backgroundColor: colors.background,
-      borderWidth: 1,
+      backgroundColor: colors.surfaceAlt,
+      borderWidth: 1.5,
       borderColor: colors.border,
     },
     checkButtonActive: {
@@ -283,16 +283,16 @@ export const getStyles = (colors: any) =>
       alignItems: "center",
       justifyContent: "center",
       paddingVertical: verticalScale(12),
-      backgroundColor: "rgba(234, 88, 12, 0.1)",
+      backgroundColor: "transparent",
       borderRadius: scale(8),
       borderWidth: 1,
-      borderColor: colors.primary,
+      borderColor: colors.border,
       borderStyle: "dashed",
       marginBottom: verticalScale(20),
     },
     addExerciseBtnIcon: { marginRight: scale(8) },
     addExerciseBtnText: {
-      color: colors.primary,
+      color: colors.textPrimary,
       fontWeight: "bold",
       fontSize: moderateScale(16),
     },
@@ -326,14 +326,14 @@ export const getStyles = (colors: any) =>
       elevation: 10,
       shadowColor: "#000",
       shadowOffset: { width: 0, height: verticalScale(-3) },
-      shadowOpacity: 0.5,
-      shadowRadius: scale(5),
+      shadowOpacity: 0.15,
+      shadowRadius: scale(10),
     },
     floatingRestAdjustBtn: {
-      backgroundColor: colors.background,
+      backgroundColor: colors.surfaceAlt,
       paddingVertical: verticalScale(8),
-      paddingHorizontal: scale(16),
-      borderRadius: scale(6),
+      paddingHorizontal: scale(14),
+      borderRadius: scale(20),
     },
     floatingRestAdjustText: {
       color: colors.textPrimary,
@@ -343,14 +343,14 @@ export const getStyles = (colors: any) =>
     floatingRestTime: {
       color: colors.textPrimary,
       fontSize: moderateScale(26),
-      fontWeight: "bold",
+      fontWeight: "800",
       fontVariant: ["tabular-nums"],
     },
     floatingRestSkipBtn: {
       backgroundColor: colors.primary,
-      paddingVertical: verticalScale(8),
-      paddingHorizontal: scale(16),
-      borderRadius: scale(6),
+      paddingVertical: verticalScale(10),
+      paddingHorizontal: scale(18),
+      borderRadius: scale(20),
     },
     floatingRestSkipText: {
       color: "#FFF",
@@ -430,7 +430,7 @@ export const getStyles = (colors: any) =>
     },
     unitOptionBtnLast: { borderBottomWidth: 0 },
     unitOptionTitle: {
-      color: colors.primary,
+      color: colors.textPrimary,
       fontSize: moderateScale(16),
       fontWeight: "bold",
       marginBottom: verticalScale(4),

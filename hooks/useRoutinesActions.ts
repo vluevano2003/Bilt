@@ -134,10 +134,10 @@ export const useRoutinesActions = (
               await deleteRoutine(routineId);
               closeEditorModal();
               onSuccess();
-            } catch (error: any) {
+            } catch {
               Alert.alert(
                 t("alerts.error"),
-                error.message || t("routines.deleteError"),
+                t("routines.deleteError"),
               );
             }
           },
@@ -177,10 +177,10 @@ export const useRoutinesActions = (
                   t("profile.alerts.success"),
                   t("routines.successRemoved"),
                 );
-              } catch (error: any) {
+              } catch {
                 Alert.alert(
                   t("alerts.error"),
-                  error.message || t("routines.unsaveError"),
+                  t("routines.unsaveError"),
                 );
               }
             },
@@ -206,10 +206,10 @@ export const useRoutinesActions = (
                 t("profile.alerts.success"),
                 t("routines.successRemoved"),
               );
-            } catch (error: any) {
+            } catch {
               Alert.alert(
                 t("alerts.error"),
-                error.message || t("routines.unsaveError"),
+                t("routines.unsaveError"),
               );
             }
           },
@@ -244,10 +244,10 @@ export const useRoutinesActions = (
                 }
               }
               onSuccess();
-            } catch (error: any) {
+            } catch {
               Alert.alert(
                 t("alerts.error"),
-                error.message || t("routines.deleteError"),
+                t("routines.deleteError"),
               );
             }
           },

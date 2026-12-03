@@ -62,7 +62,7 @@ export const FeedbackModal = ({
       Alert.alert(t("profile.alerts.success"), t("feedback.successMsg"));
       setFeedbackText("");
       onClose();
-    } catch (error) {
+    } catch {
       Alert.alert(t("alerts.error", "Error"), t("feedback.errorMsg"));
     } finally {
       setIsSendingFeedback(false);

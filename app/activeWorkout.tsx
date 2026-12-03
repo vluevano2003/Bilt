@@ -30,8 +30,11 @@ import { ExerciseHistoryModal } from "../src/components/ExerciseHistoryModal";
 import { ExerciseDetailsModal } from "../src/components/RoutinesModals";
 import { SetTypeSelectorModal } from "../src/components/SetTypeSelectorModal";
 import { WorkoutSummaryModal } from "../src/components/WorkoutSummaryModal";
+import { RestProgressBar } from "../src/components/RestProgressBar";
 import { useTheme } from "../src/context/ThemeContext";
 import { getStyles } from "../src/styles/ActiveWorkout.styles";
+import * as Haptics from "expo-haptics";
+import { playAppSound } from "../src/components/GamificationModals";
 
 /**
  * Vista principal del entrenamiento activo. Muestra la lista de ejercicios, estadísticas en tiempo real, y maneja toda la lógica de interacción durante el entrenamiento
@@ -95,6 +98,7 @@ export default function ActiveWorkoutScreen() {
     updateExerciseRestTime,
     getPreviousSet,
     getExerciseHistoryDetails,
+    checkPersonalRecord,
     isSavingHistory,
     addExercisesToActiveRoutine,
     removeExerciseFromActiveRoutine,
@@ -105,6 +109,38 @@ export default function ActiveWorkoutScreen() {
 
   const [restEditExId, setRestEditExId] = useState<string | null>(null);
   const [tempRest, setTempRest] = useState(90);
+  // Copia de los números del resumen al cerrarlo: los datos se borran de inmediato
+  // y la pantalla baja mostrando solo el resumen, sin parpadear a ceros ni al estado vacío.
+  const [closingSummary, setClosingSummary] = useState<any>(null);
+  // Récords de este entrenamiento: setId -> textos de cada tipo que tiene esa serie.
+  // Solo queda en la mejor (la última) serie de cada tipo por ejercicio: un récord nuevo de peso
+  // le quita el de peso a la serie anterior, pero no el de volumen, y viceversa.
+  const [prRecords, setPrRecords] = useState<Record<string, { exId: string; weight?: string; volume?: string }>>({});
+
+  // Al marcar una serie: primero se revisa si es récord personal, luego se completa como siempre.
+  // Al desmarcarla, su récord se quita.
+  const handleToggleCompletion = (exId: string, setId: string, defaultRest: number) => {
+    const pr = checkPersonalRecord(exId, setId);
+    setPrRecords((prev) => {
+      const next: typeof prev = {};
+      for (const [id, r] of Object.entries(prev)) {
+        if (id === setId) continue;
+        const kept = { ...r };
+        if (pr && r.exId === exId) {
+          if (pr.weight) delete kept.weight;
+          if (pr.volume) delete kept.volume;
+        }
+        if (kept.weight || kept.volume) next[id] = kept;
+      }
+      if (pr) next[setId] = { exId, ...pr };
+      return next;
+    });
+    if (pr) {
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      playAppSound("streak");
+    }
+    toggleSetCompletion(exId, setId, defaultRest);
+  };
   const [unitModalExId, setUnitModalExId] = useState<string | null>(null);
   const [detailsExercise, setDetailsExercise] = useState<ExerciseType | null>(
     null,
@@ -134,18 +170,7 @@ export default function ActiveWorkoutScreen() {
 
   const volumeUnitText = measurementSystem === "metric" ? "kg" : "lbs";
 
-  if (!isLoaded || isStarting) {
-    return (
-      <View style={[styles.container, styles.emptyContainer]}>
-        <ActivityIndicator size="large" color={colors.primary} />
-      </View>
-    );
-  }
-
-  if (!activeRoutine)
-    return <EmptyWorkoutView router={router} styles={styles} t={t} />;
-
-  const isReadonly = !!activeRoutine.originalCreatorId;
+  const isReadonly = !!activeRoutine?.originalCreatorId;
 
   /**
    * Abre el modal para editar el tiempo de descanso de un ejercicio específico. Guarda temporalmente el ID del ejercicio y el tiempo de descanso actual para su edición.
@@ -294,7 +319,8 @@ export default function ActiveWorkoutScreen() {
           getPrevSet={getPreviousSet}
           onSetChange={handleSetChange}
           onOpenSetTypeModal={(exId: string, setId: string, currentType: string) => setSetTypeModalData({ exId, setId, currentType })}
-          onToggleCompletion={toggleSetCompletion}
+          onToggleCompletion={handleToggleCompletion}
+          prRecords={prRecords}
           onAddSet={addSetToExercise}
         />
       );
@@ -309,19 +335,62 @@ export default function ActiveWorkoutScreen() {
       getPreviousSet,
       handleSetChange,
       toggleSetCompletion,
+      checkPersonalRecord,
+      prRecords,
       addSetToExercise,
       colors,
       styles,
     ],
   );
 
-  const activeExUnitModal = activeRoutine.exercises.find(
+  const activeExUnitModal = activeRoutine?.exercises.find(
     (e) => e.id === unitModalExId,
   );
   const isCardioModal =
     activeExUnitModal?.exerciseDetails.muscleGroup === "cardio";
 
+  const summary = (
+    <WorkoutSummaryModal
+      visible={showSummary || !!closingSummary}
+      insets={insets}
+      styles={styles}
+      t={t}
+      volumeUnitText={volumeUnitText}
+      formatTime={formatTime}
+      isSavingHistory={isSavingHistory}
+      {...(closingSummary ?? { elapsedSeconds, stats, muscleDistribution })}
+      handleCloseSummary={() => {
+        if (closingSummary) return;
+        setClosingSummary({ elapsedSeconds, stats, muscleDistribution });
+        handleCloseSummary();
+      }}
+    />
+  );
+
+  // Los returns anticipados van después de todos los hooks (reglas de hooks de React).
+  // Misma raíz (View) e igual posición del resumen que en el render principal: así no se vuelve a montar.
+  if (closingSummary) {
+    return (
+      <View style={{ flex: 1 }}>
+        {null}
+        {summary}
+      </View>
+    );
+  }
+
+  if (!isLoaded || isStarting) {
+    return (
+      <View style={[styles.container, styles.emptyContainer]}>
+        <ActivityIndicator size="large" color={colors.textSecondary} />
+      </View>
+    );
+  }
+
+  if (!activeRoutine)
+    return <EmptyWorkoutView router={router} styles={styles} t={t} />;
+
   return (
+    <View style={{ flex: 1 }}>
     <SafeAreaView style={[styles.container, { paddingTop: Platform.OS === 'android' ? insets.top : 0 }]}>
       {/*Header*/}
       <View style={styles.header}>
@@ -395,7 +464,7 @@ export default function ActiveWorkoutScreen() {
                   <Feather
                     name="plus"
                     size={moderateScale(20)}
-                    color={colors.primary}
+                    color={colors.textPrimary}
                     style={styles.addExerciseBtnIcon}
                   />
                   <Text style={styles.addExerciseBtnText}>
@@ -428,6 +497,7 @@ export default function ActiveWorkoutScreen() {
             },
           ]}
         >
+          <RestProgressBar remaining={restTimeRemaining} color={colors.primary} />
           <View style={{ flexDirection: "row", alignItems: "center" }}>
             <TouchableOpacity
               style={styles.floatingRestAdjustBtn}
@@ -632,20 +702,6 @@ export default function ActiveWorkoutScreen() {
         </View>
       </Modal>
 
-      {/*Resumen de entrenamiento y selección de ejercicios*/}
-      <WorkoutSummaryModal
-        visible={showSummary}
-        insets={insets}
-        styles={styles}
-        t={t}
-        elapsedSeconds={elapsedSeconds}
-        stats={stats}
-        volumeUnitText={volumeUnitText}
-        formatTime={formatTime}
-        muscleDistribution={muscleDistribution}
-        handleCloseSummary={handleCloseSummary}
-        isSavingHistory={isSavingHistory}
-      />
 
       <ExerciseDetailsModal
         visible={!!detailsExercise}
@@ -685,5 +741,7 @@ export default function ActiveWorkoutScreen() {
         onConfirm={confirmSelectedExercises}
       />
     </SafeAreaView>
+    {summary}
+    </View>
   );
 }

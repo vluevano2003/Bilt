@@ -1,8 +1,9 @@
-import { AntDesign, Feather } from "@expo/vector-icons";
+import { AntDesign, Feather, FontAwesome5 } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import React from "react";
 import { Image, Text, TouchableOpacity, View } from "react-native";
 import { scale, verticalScale } from "../utils/Responsive";
+import { ClayCard } from "./ClayCard";
 
 /**
  * Componente de barra de navegación superior para el perfil de usuario. Incluye botones para volver, compartir y opciones adicionales.
@@ -101,6 +102,29 @@ export const UserInfoCard = ({
           />
         </View>
       )}
+      <View style={{
+        position: 'absolute',
+        bottom: 0,
+        right: -scale(10),
+        backgroundColor: profile.currentStreak > 0 ? '#f97316' : colors.surface,
+        paddingHorizontal: scale(8),
+        paddingVertical: scale(4),
+        borderRadius: scale(12),
+        borderWidth: 2,
+        borderColor: colors.background,
+        flexDirection: 'row',
+        alignItems: 'center',
+        shadowColor: profile.currentStreak > 0 ? '#f97316' : '#000',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: profile.currentStreak > 0 ? 0.5 : 0.1,
+        shadowRadius: 4,
+        elevation: 4
+      }}>
+        <FontAwesome5 name="fire" size={scale(12)} color={profile.currentStreak > 0 ? "#fff" : colors.textSecondary} />
+        <Text style={{ color: profile.currentStreak > 0 ? '#fff' : colors.textSecondary, fontWeight: 'bold', fontSize: scale(12), marginLeft: scale(4) }}>
+          {profile.currentStreak || 0}
+        </Text>
+      </View>
     </View>
     <Text style={styles.usernameText}>@{profile.username}</Text>
 
@@ -137,48 +161,43 @@ export const UserInfoCard = ({
 
     <View style={styles.actionButtonContainer}>
       {profile.isOwnProfile ? (
-        <TouchableOpacity
-          style={[styles.actionButton, { backgroundColor: colors.surface, borderColor: colors.border }]}
+        <ClayCard
+          style={[styles.actionButton, { backgroundColor: colors.surface }]}
           onPress={() => router.navigate("/(tabs)/profile")}
         >
           <Text style={[styles.actionButtonText, { color: colors.textPrimary }]}>
             {t("profile.editProfile")}
           </Text>
-        </TouchableOpacity>
+        </ClayCard>
       ) : profile.hasPendingRequestFromThem ? (
         <View style={styles.followRequestContainer}>
-          <TouchableOpacity
+          <ClayCard
             style={[styles.actionButton, styles.acceptButton]}
             onPress={() => profile.handleFollowRequest(profileId!, true)}
+            color={colors.primary}
           >
             <Text style={[styles.actionButtonText, styles.buttonTextWhite]}>
               {t("social.accept")}
             </Text>
-          </TouchableOpacity>
-          <TouchableOpacity
+          </ClayCard>
+          <ClayCard
             style={[styles.actionButton, styles.rejectButton]}
             onPress={() => profile.handleFollowRequest(profileId!, false)}
+            color={colors.surface}
           >
             <Text style={[styles.actionButtonText, styles.rejectButtonText]}>
               {t("social.reject")}
             </Text>
-          </TouchableOpacity>
+          </ClayCard>
         </View>
       ) : (
-        <TouchableOpacity
-          style={[
-            styles.actionButton,
-            {
-              backgroundColor:
-                profile.followStatus !== "none"
-                  ? colors.surface
-                  : colors.primary,
-              borderColor:
-                profile.followStatus !== "none"
-                  ? colors.border
-                  : colors.primary,
-            },
-          ]}
+        <ClayCard
+          style={styles.actionButton}
+          color={
+            profile.followStatus !== "none"
+              ? colors.surface
+              : colors.primary
+          }
           onPress={handleToggleFollow}
         >
           <Text
@@ -196,7 +215,7 @@ export const UserInfoCard = ({
                 ? t("social.requested")
                 : t("social.follow")}
           </Text>
-        </TouchableOpacity>
+        </ClayCard>
       )}
     </View>
   </View>
@@ -225,7 +244,7 @@ export const SegmentedTabs = ({
       <Feather
         name="grid"
         size={scale(22)}
-        color={activeTab === "routines" ? colors.primary : colors.textSecondary}
+        color={activeTab === "routines" ? colors.textPrimary : colors.textSecondary}
       />
     </TouchableOpacity>
     <TouchableOpacity
@@ -238,7 +257,7 @@ export const SegmentedTabs = ({
       <Feather
         name="layers"
         size={scale(22)}
-        color={activeTab === "packs" ? colors.primary : colors.textSecondary}
+        color={activeTab === "packs" ? colors.textPrimary : colors.textSecondary}
       />
     </TouchableOpacity>
     <TouchableOpacity
@@ -251,7 +270,20 @@ export const SegmentedTabs = ({
       <AntDesign
         name="calendar"
         size={scale(22)}
-        color={activeTab === "history" ? colors.primary : colors.textSecondary}
+        color={activeTab === "history" ? colors.textPrimary : colors.textSecondary}
+      />
+    </TouchableOpacity>
+    <TouchableOpacity
+      style={[
+        styles.segmentButton,
+        activeTab === "achievements" && styles.segmentButtonActive,
+      ]}
+      onPress={() => setActiveTab("achievements")}
+    >
+      <Feather
+        name="award"
+        size={scale(22)}
+        color={activeTab === "achievements" ? colors.textPrimary : colors.textSecondary}
       />
     </TouchableOpacity>
   </View>

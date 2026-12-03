@@ -11,7 +11,7 @@ const debugError = (...args: any[]) => {
 
 export interface FeedItem {
   id: string;
-  type: "routine" | "history";
+  type: "routine" | "history" | "achievement";
   userId: string;
   username: string;
   userAvatar?: string;
@@ -20,8 +20,10 @@ export interface FeedItem {
   details: {
     duration?: number;
     volume?: number;
+    volumeUnit?: string;
     exerciseCount?: number;
   };
+  fullData?: any;
 }
 
 /**
@@ -88,8 +90,21 @@ export const useSocialFeed = () => {
 
       if (historyData) {
         historyData.forEach((d) => {
-          const userSys = userMap[d.user_id]?.measurement_system || "metric";
           const userW = Number(userMap[d.user_id]?.weight) || 0;
+
+          // Inferir el sistema de medición de esta sesión específica
+          let sessionSystem = "metric";
+          let foundSystem = false;
+          d.exercises?.forEach((ex: any) => {
+            if (!foundSystem) {
+              ex.sets?.forEach((set: any) => {
+                if (!foundSystem && (set.weightUnit === "kg" || set.weightUnit === "lbs")) {
+                  sessionSystem = set.weightUnit === "lbs" ? "imperial" : "metric";
+                  foundSystem = true;
+                }
+              });
+            }
+          });
 
           let totalVolume = 0;
           d.exercises?.forEach((ex: any) => {
@@ -101,9 +116,9 @@ export const useSocialFeed = () => {
                 } else if (set.weightUnit === "bodyweight") {
                   w += userW;
                 } else {
-                  if (userSys === "metric" && set.weightUnit === "lbs")
+                  if (sessionSystem === "metric" && set.weightUnit === "lbs")
                     w *= 0.453592;
-                  if (userSys === "imperial" && set.weightUnit === "kg")
+                  if (sessionSystem === "imperial" && set.weightUnit === "kg")
                     w *= 2.20462;
                 }
                 totalVolume += w * (set.reps || 0);
@@ -122,6 +137,14 @@ export const useSocialFeed = () => {
             details: {
               duration: d.duration_seconds,
               volume: Math.round(totalVolume),
+              volumeUnit: sessionSystem === "metric" ? "kg" : "lbs",
+            },
+            fullData: {
+              id: d.id,
+              routineName: d.routine_name,
+              completedAt: d.completed_at,
+              durationSeconds: d.duration_seconds,
+              exercises: d.exercises,
             },
           });
         });
@@ -148,8 +171,36 @@ export const useSocialFeed = () => {
               details: {
                 exerciseCount: d.exercises?.length || 0,
               },
+              fullData: {
+                id: d.id,
+                name: d.name,
+                exercises: d.exercises,
+              },
             });
           }
+        });
+      }
+
+      const { data: achievementsData } = await supabase
+        .from("user_achievements")
+        .select("*")
+        .in("user_id", followedIds)
+        .order("earned_at", { ascending: false })
+        .limit(100);
+
+      if (achievementsData) {
+        achievementsData.forEach((d) => {
+          allItems.push({
+            id: `ach_${d.id}`,
+            type: "achievement",
+            userId: d.user_id,
+            username: userMap[d.user_id]?.username || t("social.user"),
+            userAvatar: userMap[d.user_id]?.profile_picture_url,
+            timestamp: new Date(d.earned_at).getTime(),
+            title: d.achievement_id,
+            details: {},
+            fullData: d,
+          });
         });
       }
 

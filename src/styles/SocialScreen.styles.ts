@@ -19,9 +19,9 @@ export const getStyles = (colors: any) =>
       fontWeight: "600",
     },
     tabTextActive: {
-      color: colors.primary,
+      color: colors.textPrimary,
       borderBottomWidth: 2,
-      borderBottomColor: colors.primary,
+      borderBottomColor: colors.textPrimary,
       paddingBottom: verticalScale(5),
     },
     content: { paddingHorizontal: scale(20), flex: 1 },
@@ -30,8 +30,9 @@ export const getStyles = (colors: any) =>
     searchBar: {
       flexDirection: "row",
       backgroundColor: colors.surface,
-      padding: scale(12),
-      borderRadius: scale(10),
+      paddingHorizontal: scale(15),
+      paddingVertical: verticalScale(10),
+      borderRadius: scale(8),
       alignItems: "center",
       marginTop: verticalScale(20),
       borderWidth: 1,
@@ -41,7 +42,8 @@ export const getStyles = (colors: any) =>
       flex: 1,
       color: colors.textPrimary,
       marginLeft: scale(10),
-      fontSize: moderateScale(16),
+      fontSize: moderateScale(14),
+      paddingVertical: verticalScale(4),
     },
     placeholderText: {
       color: colors.textSecondary,
@@ -55,9 +57,8 @@ export const getStyles = (colors: any) =>
     userCard: {
       flexDirection: "row",
       alignItems: "center",
-      paddingVertical: verticalScale(12),
-      borderBottomWidth: 1,
-      borderBottomColor: colors.border,
+      padding: scale(15),
+      marginBottom: verticalScale(15),
     },
     userAvatar: {
       width: scale(50),
@@ -65,7 +66,7 @@ export const getStyles = (colors: any) =>
       borderRadius: scale(25),
       marginRight: scale(15),
       borderWidth: 1,
-      borderColor: colors.primary,
+      borderColor: colors.border,
     },
     userAvatarPlaceholder: {
       width: scale(50),
@@ -87,12 +88,8 @@ export const getStyles = (colors: any) =>
 
     //Tarjeta de publicación en feed
     feedCard: {
-      backgroundColor: colors.surface,
-      borderRadius: scale(12),
       padding: scale(15),
       marginBottom: verticalScale(15),
-      borderWidth: 1,
-      borderColor: colors.border,
     },
     feedHeader: {
       flexDirection: "row",
@@ -105,7 +102,7 @@ export const getStyles = (colors: any) =>
       borderRadius: scale(20),
       marginRight: scale(12),
       borderWidth: 1,
-      borderColor: colors.primary,
+      borderColor: colors.border,
     },
     feedAvatarPlaceholder: {
       width: scale(40),
@@ -126,6 +123,23 @@ export const getStyles = (colors: any) =>
       fontWeight: "bold",
       fontSize: moderateScale(15),
     },
+    historyHeader: {
+      flexDirection: "row",
+      justifyContent: "space-between",
+      alignItems: "center",
+      paddingHorizontal: scale(15),
+      paddingVertical: verticalScale(15),
+    },
+    historyTitle: {
+      color: colors.textPrimary,
+      fontSize: moderateScale(16),
+      fontWeight: "bold",
+    },
+    historyClearText: {
+      color: colors.textSecondary,
+      fontSize: moderateScale(14),
+      fontWeight: "500",
+    },
     feedAction: {
       color: colors.textSecondary,
       fontSize: moderateScale(13),
@@ -143,7 +157,7 @@ export const getStyles = (colors: any) =>
       borderColor: colors.border,
     },
     feedTitle: {
-      color: colors.primary,
+      color: colors.textPrimary,
       fontWeight: "bold",
       fontSize: moderateScale(16),
       marginBottom: verticalScale(6),
@@ -180,7 +194,13 @@ export const getStyles = (colors: any) =>
       marginBottom: verticalScale(40),
     },
     loadMoreText: {
-      color: colors.primary,
+      color: colors.textPrimary,
       fontWeight: "bold",
+    },
+    emptyText: {
+      color: colors.textSecondary,
+      fontSize: moderateScale(16),
+      textAlign: "center",
+      marginTop: verticalScale(40),
     },
   });

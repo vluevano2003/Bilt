@@ -6,6 +6,7 @@ import { Alert, Platform } from "react-native";
 import { supabase } from "../src/config/supabase";
 import { useAuth } from "../src/context/AuthContext";
 import { isValidEmail } from "../src/utils/authHelpers";
+import { authErrorKey } from "../src/utils/authErrors";
 
 const debugLog = (...args: any[]) => {
   if (__DEV__) console.log(...args);
@@ -200,7 +201,7 @@ export const useAuthForm = () => {
           t("profile.alerts.usernameTakenMsg"),
         );
       } else {
-        Alert.alert(t("alerts.error"), error.message || t("errors.unexpected"));
+        Alert.alert(t("alerts.error"), t(authErrorKey(error)));
       }
     } finally {
       setIsLoading(false);
@@ -235,7 +236,7 @@ export const useAuthForm = () => {
       });
       if (error) throw error;
     } catch (error: any) {
-      Alert.alert(t("alerts.error"), error.message);
+      Alert.alert(t("alerts.error"), t(authErrorKey(error)));
     } finally {
       setIsLoading(false);
     }
@@ -264,7 +265,7 @@ export const useAuthForm = () => {
       Alert.alert(t("alerts.sent"), t("alerts.sentOtpCode"));
       setForgotStep(2);
     } catch (error: any) {
-      Alert.alert(t("alerts.error"), error.message);
+      Alert.alert(t("alerts.error"), t(authErrorKey(error)));
     } finally {
       setIsLoading(false);
     }
@@ -302,7 +303,7 @@ export const useAuthForm = () => {
       setOtpCode("");
       setNewPasswordReset("");
     } catch (error: any) {
-      Alert.alert(t("alerts.error"), error.message);
+      Alert.alert(t("alerts.error"), t(authErrorKey(error)));
     } finally {
       setIsLoading(false);
     }
@@ -331,7 +332,7 @@ export const useAuthForm = () => {
 
       setIsLoading(true);
       try {
-        const { data, error } = await supabase
+        const { data } = await supabase
           .from("users")
           .select("id")
           .eq("username", username.trim())

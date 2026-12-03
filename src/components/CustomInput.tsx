@@ -31,6 +31,13 @@ export const CustomInput = ({
   const styles = getStyles(colors);
 
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
+  const [isFocused, setIsFocused] = useState(false);
+  // Borde de marca mientras el campo está enfocado; respeta los onFocus/onBlur del llamador.
+  const focusProps = {
+    onFocus: (e: any) => { setIsFocused(true); props.onFocus?.(e); },
+    onBlur: (e: any) => { setIsFocused(false); props.onBlur?.(e); },
+  };
+  const focusStyle = isFocused && { borderColor: colors.primary };
 
   return isPassword ? (
     <View style={[styles.passwordContainer, containerStyle]}>
@@ -38,11 +45,13 @@ export const CustomInput = ({
         style={[
           styles.input,
           style,
+          focusStyle,
           { paddingRight: scale(45), marginBottom: 0 },
         ]}
         placeholderTextColor={colors.textSecondary}
         secureTextEntry={!isPasswordVisible}
         {...props}
+        {...focusProps}
       />
       <TouchableOpacity
         style={styles.iconContainer}
@@ -57,9 +66,10 @@ export const CustomInput = ({
     </View>
   ) : (
     <TextInput
-      style={[styles.input, style, containerStyle]}
+      style={[styles.input, style, containerStyle, focusStyle]}
       placeholderTextColor={colors.textSecondary}
       {...props}
+      {...focusProps}
     />
   );
 };
@@ -74,12 +84,12 @@ const getStyles = (colors: any) =>
     },
     input: {
       width: "100%",
-      backgroundColor: colors.surface,
+      backgroundColor: colors.surfaceAlt,
       color: colors.textPrimary,
-      borderRadius: scale(10),
+      borderRadius: scale(14),
       padding: scale(15),
-      fontSize: moderateScale(14),
-      borderWidth: 1,
+      fontSize: moderateScale(15),
+      borderWidth: 1.5,
       borderColor: colors.border,
       marginBottom: verticalScale(15),
     },

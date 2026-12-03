@@ -1,9 +1,11 @@
+import * as Haptics from "expo-haptics";
 import React from "react";
 import {
   ActivityIndicator,
   Animated,
+  BackHandler,
+  Easing,
   Dimensions,
-  Modal,
   SafeAreaView,
   ScrollView,
   StyleSheet,
@@ -16,40 +18,44 @@ import {
   BannerAdSize,
   TestIds,
 } from "react-native-google-mobile-ads";
+import Reanimated, {
+  FadeInDown,
+  SlideInDown,
+  useAnimatedStyle,
+  useSharedValue,
+  withDelay,
+  withTiming,
+} from "react-native-reanimated";
 import { verticalScale } from "../utils/Responsive";
 
 const { width, height } = Dimensions.get("window");
 
-const COLORS = ["#FFC107", "#FF5252", "#4CAF50", "#2196F3", "#E040FB", "#00BCD4"];
+const COLORS = ["#F26419", "#FFC107", "#FF5252", "#4CAF50", "#2196F3", "#E040FB"];
 
 const NativeCelebration = () => {
   const particles = React.useMemo(() => {
-    return Array.from({ length: 30 }).map((_, i) => ({
+    return Array.from({ length: 45 }).map((_, i) => ({
       id: i,
       x: Math.random() * width,
-      y: new Animated.Value(-20),
+      progress: new Animated.Value(0),
       color: COLORS[Math.floor(Math.random() * COLORS.length)],
-      size: Math.random() * 8 + 6,
-      duration: Math.random() * 1500 + 1500,
-      delay: Math.random() * 1000,
+      w: Math.random() * 6 + 6,
+      h: Math.random() * 8 + 10,
+      sway: (Math.random() - 0.5) * 120,
+      spins: (Math.random() > 0.5 ? 1 : -1) * (2 + Math.random() * 3),
+      duration: Math.random() * 1500 + 2200,
+      delay: Math.random() * 900,
     }));
   }, []);
 
-  const scale = React.useRef(new Animated.Value(0)).current;
-
   React.useEffect(() => {
-    Animated.spring(scale, {
-      toValue: 1,
-      friction: 4,
-      tension: 40,
-      useNativeDriver: true,
-    }).start();
-
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     particles.forEach(p => {
-      Animated.timing(p.y, {
-        toValue: height + 50,
+      Animated.timing(p.progress, {
+        toValue: 1,
         duration: p.duration,
         delay: p.delay,
+        easing: Easing.in(Easing.quad),
         useNativeDriver: true,
       }).start();
     });
@@ -63,12 +69,18 @@ const NativeCelebration = () => {
           style={{
             position: "absolute",
             left: p.x,
-            width: p.size,
-            height: p.size,
+            width: p.w,
+            height: p.h,
             backgroundColor: p.color,
-            borderRadius: p.size / 2,
-            transform: [{ translateY: p.y }],
-            opacity: 0.8
+            borderRadius: 2,
+            opacity: p.progress.interpolate({ inputRange: [0, 0.85, 1], outputRange: [1, 1, 0] }),
+            transform: [
+              { translateY: p.progress.interpolate({ inputRange: [0, 1], outputRange: [-30, height + 40] }) },
+              // Vaivén lateral: el confeti "flota" en vez de caer recto.
+              { translateX: p.progress.interpolate({ inputRange: [0, 0.25, 0.5, 0.75, 1], outputRange: [0, p.sway, 0, -p.sway, 0] }) },
+              { rotate: p.progress.interpolate({ inputRange: [0, 1], outputRange: ["0deg", `${p.spins * 360}deg`] }) },
+              { rotateX: p.progress.interpolate({ inputRange: [0, 1], outputRange: ["0deg", `${p.spins * 180}deg`] }) },
+            ],
           }}
         />
       ))}
@@ -77,6 +89,37 @@ const NativeCelebration = () => {
 };
 
 
+
+/**
+ * Número que sube de 0 al valor final (ease-out), estilo "conteo" de Duolingo.
+ */
+const CountUp = ({ value, format = (n: number) => n.toLocaleString(), delay = 300 }: { value: number; format?: (n: number) => string; delay?: number }) => {
+  const [shown, setShown] = React.useState(0);
+  React.useEffect(() => {
+    let frame: number;
+    const start = Date.now() + delay;
+    const tick = () => {
+      const t = Math.min(1, Math.max(0, (Date.now() - start) / 1200));
+      setShown(t >= 1 ? value : Math.round(value * (1 - Math.pow(1 - t, 3))));
+      if (t < 1) frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [value]);
+  return <>{format(shown)}</>;
+};
+
+/**
+ * Barra de músculo que se llena al aparecer.
+ */
+const MuscleBar = ({ percentage, index, style }: { percentage: number; index: number; style: any }) => {
+  const w = useSharedValue(0);
+  React.useEffect(() => {
+    w.value = withDelay(600 + index * 120, withTiming(percentage, { duration: 700 }));
+  }, [percentage]);
+  const animated = useAnimatedStyle(() => ({ width: `${w.value}%` }));
+  return <Reanimated.View style={[style, animated]} />;
+};
 
 /**
  * Modal que muestra un resumen del entrenamiento al finalizar, incluyendo duración, volumen total, series completadas y distribución muscular.
@@ -95,17 +138,22 @@ export const WorkoutSummaryModal = ({
   muscleDistribution,
   handleCloseSummary,
   isSavingHistory,
-}: any) => (
-  <Modal
-    visible={visible}
-    animationType="slide"
-    transparent={false}
-    onRequestClose={() => {
-      if (!isSavingHistory) {
-        handleCloseSummary();
-      }
-    }}
-  >
+}: any) => {
+  // Botón "atrás" de Android: cierra el resumen (ya no es un Modal que lo maneje solo).
+  React.useEffect(() => {
+    if (!visible) return;
+    const sub = BackHandler.addEventListener("hardwareBackPress", () => {
+      if (!isSavingHistory) handleCloseSummary();
+      return true;
+    });
+    return () => sub.remove();
+  }, [visible, isSavingHistory, handleCloseSummary]);
+
+  if (!visible) return null;
+
+  // Capa dentro de la pantalla (no Modal): al cerrar baja junto con la pantalla como una sola hoja.
+  return (
+  <Reanimated.View entering={SlideInDown.duration(380)} style={[StyleSheet.absoluteFill, { zIndex: 1000, elevation: 1000 }]}>
     <SafeAreaView style={styles.summaryOverlay}>
       <ScrollView
         contentContainerStyle={{
@@ -113,16 +161,16 @@ export const WorkoutSummaryModal = ({
           paddingBottom: verticalScale(160) + insets.bottom,
         }}
       >
-        <View style={styles.summaryHeader}>
+        <Reanimated.View entering={FadeInDown.duration(450)} style={styles.summaryHeader}>
           <Text style={styles.summaryHeaderTitle}>
             {t("activeWorkout.goodJob")}
           </Text>
           <Text style={styles.summaryHeaderSub}>
             {t("activeWorkout.workoutCompleted")}
           </Text>
-        </View>
+        </Reanimated.View>
 
-        <View style={styles.summaryCard}>
+        <Reanimated.View entering={FadeInDown.delay(150).duration(450)} style={styles.summaryCard}>
           <View
             style={[
               styles.summaryStatsRow,
@@ -151,7 +199,7 @@ export const WorkoutSummaryModal = ({
                 numberOfLines={1}
                 adjustsFontSizeToFit
               >
-                {formatTime(elapsedSeconds)}
+                <CountUp value={elapsedSeconds} format={formatTime} />
               </Text>
             </View>
 
@@ -173,7 +221,7 @@ export const WorkoutSummaryModal = ({
                 numberOfLines={1}
                 adjustsFontSizeToFit
               >
-                {stats.volume.toLocaleString()}{" "}
+                <CountUp value={stats.volume} />{" "}
                 <Text style={styles.summaryStatUnit}>{volumeUnitText}</Text>
               </Text>
             </View>
@@ -196,7 +244,7 @@ export const WorkoutSummaryModal = ({
                 numberOfLines={1}
                 adjustsFontSizeToFit
               >
-                {stats.sets}
+                <CountUp value={stats.sets} />
               </Text>
             </View>
           </View>
@@ -205,7 +253,7 @@ export const WorkoutSummaryModal = ({
             {t("activeWorkout.musclesWorked")}
           </Text>
           {muscleDistribution.length > 0 ? (
-            muscleDistribution.map((muscle: any) => (
+            muscleDistribution.map((muscle: any, index: number) => (
               <View key={muscle.name} style={styles.muscleRow}>
                 <View style={styles.muscleHeader}>
                   <Text style={styles.muscleName}>
@@ -216,11 +264,10 @@ export const WorkoutSummaryModal = ({
                   </Text>
                 </View>
                 <View style={styles.muscleBarBg}>
-                  <View
-                    style={[
-                      styles.muscleBarFill,
-                      { width: `${muscle.percentage}%` },
-                    ]}
+                  <MuscleBar
+                    percentage={muscle.percentage}
+                    index={index}
+                    style={styles.muscleBarFill}
                   />
                 </View>
               </View>
@@ -230,7 +277,7 @@ export const WorkoutSummaryModal = ({
               {t("activeWorkout.noSetsValid")}
             </Text>
           )}
-        </View>
+        </Reanimated.View>
       </ScrollView>
       <NativeCelebration />
 
@@ -272,5 +319,6 @@ export const WorkoutSummaryModal = ({
         </TouchableOpacity>
       </View>
     </SafeAreaView>
-  </Modal>
-);
+  </Reanimated.View>
+  );
+};

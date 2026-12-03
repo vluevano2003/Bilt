@@ -94,7 +94,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       } else {
         setHasProfile(false);
       }
-    } catch (err) {
+    } catch {
       setHasProfile(true);
     }
   };
